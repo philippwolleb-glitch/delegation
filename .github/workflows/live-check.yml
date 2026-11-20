@@ -1,0 +1,22 @@
+name: Tägliche Live-Prüfung
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Live-Seite prüfen (nur lesen)
+        env:
+          BASE_URL: https://delegation.wollebservices.ch
+        run: npx playwright test --config=scripts/playwright.config.cjs

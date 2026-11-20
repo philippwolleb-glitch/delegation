@@ -1,0 +1,105 @@
+name: Tests und Veröffentlichung
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional: deploy-Tag für einen manuellen Rollback'
+        required: false
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Lokale Vorschau starten
+        run: python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/preview.log 2>&1 &
+      - run: npx playwright test --config=scripts/playwright.config.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report
+          path: playwright-report/
+  merge:
+    needs: tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && (startsWith(github.head_ref, 'codex/') || startsWith(github.head_ref, 'claude/'))
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Nur den erfolgreich geprüften Stand mergen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr merge "$PR" --repo "$REPO" --squash --delete-branch --match-head-commit "$HEAD"
+          gh workflow run quality.yml --repo "$REPO" --ref main
+  deploy:
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: cyon-delegation
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.version || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Release-Tag setzen
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git tag "deploy-$(date -u +%F)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push origin --tags
+      - name: SSH vorbereiten
+        env:
+          DEPLOY_KEY: ${{ secrets.CYON_SSH_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/cyon_deploy
+          ssh-keygen -y -f ~/.ssh/cyon_deploy > /dev/null
+          printf '%s\n' 's002.cyon.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJe7s0zhyoBvxpZ+w5vrucCm5O2OVW9OAqvPhhtIKztP' > ~/.ssh/known_hosts
+      - name: Sichern und veröffentlichen
+        id: publish
+        run: bash scripts/publish.sh
+      - name: Live-Test
+        env:
+          BASE_URL: https://delegation.wollebservices.ch
+        run: npx playwright test --config=scripts/playwright.config.cjs
+      - name: Automatisch vorherigen Stand wiederherstellen
+        if: failure() && steps.publish.outputs.backup_ready == 'true'
+        run: bash scripts/publish.sh rollback
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-report
+          path: playwright-report/
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f ~/.ssh/cyon_deploy

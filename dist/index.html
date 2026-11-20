@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delegations-Check live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#EDF0F2; --surface:#FAFBFB; --raised:#FFFFFF; --ink:#1F2A37; --text:#3A4553; --muted:#5D6673;
+  --line:#CBD2D9; --blue:#2C5D85; --blue-soft:#C9D9E6; --blue-faint:#E3ECF3; --orange:#A64F17; --orange-soft:#F3DCC9;
+  --off:#D9DEE3; --focus:#2C5D85;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141B24; --surface:#1B2430; --raised:#222D3A; --ink:#EEF1F4; --text:#CDD5DE; --muted:#9AA6B3;
+    --line:#364352; --blue:#7FB0D8; --blue-soft:#2E4A63; --blue-faint:#22344A; --orange:#EFA36D; --orange-soft:#4A3222;
+    --off:#2B3644; --focus:#7FB0D8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141B24; --surface:#1B2430; --raised:#222D3A; --ink:#EEF1F4; --text:#CDD5DE; --muted:#9AA6B3;
+  --line:#364352; --blue:#7FB0D8; --blue-soft:#2E4A63; --blue-faint:#22344A; --orange:#EFA36D; --orange-soft:#4A3222;
+  --off:#2B3644; --focus:#7FB0D8;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Public Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{color:var(--ink);margin:0}
+h1{font-family:'EB Garamond',Georgia,serif;font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.05}
+h2{font-size:17px;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.status{font-size:14px;color:var(--muted)}
+.cases{display:flex;gap:8px;overflow-x:auto;padding:20px 0 4px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.case-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.case-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.case-btn.add{border-style:dashed;color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.result{position:static!important}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.panel + .panel{margin-top:16px}
+.panel h2{margin-bottom:12px}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.casehead{display:grid;gap:8px}
+.casehead input,.casehead textarea{width:100%;border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:8px 10px}
+.casehead input{font-weight:700;font-size:18px;color:var(--ink)}
+.casehead textarea{resize:vertical;min-height:52px;font-size:15px}
+.caseactions{display:flex;gap:12px;flex-wrap:wrap}
+.link{background:none;border:none;padding:0;color:var(--blue);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.q{display:grid;grid-template-columns:minmax(150px,1fr) auto;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q .lbl{font-weight:600;color:var(--ink)}
+.q .lbl small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--raised)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:6px 12px;font-size:14px;border-left:1px solid var(--line);min-width:52px;text-align:center}
+.seg label:first-child span{border-left:none}
+.seg input:checked + span{background:var(--blue);color:var(--raised);font-weight:700}
+.seg input:focus-visible + span{outline:3px solid var(--focus);outline-offset:-3px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--blue);flex:0 0 auto}
+.check small{display:block;color:var(--muted);font-size:13px}
+.aspect{padding:10px 12px;margin:0 -12px;border-radius:10px;border:2px solid transparent;transition:background-color .25s,border-color .25s}
+.aspect .q{border-top:none;padding:0}
+.aspect + .aspect{margin-top:4px}
+.aspect .anchor{font-size:14px;color:var(--muted);margin:6px 0 0;max-width:64ch}
+.aspect.engpass{border-color:var(--orange);background:var(--orange-soft)}
+.badge[hidden]{display:none}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:var(--orange);margin-left:8px}
+.dimname{font-size:13px;color:var(--muted);margin:14px 0 2px}
+.dimname:first-of-type{margin-top:0}
+.variants{border-style:dashed}
+.result{position:sticky;top:16px}
+.verdict{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.verdict .big{font-family:'EB Garamond',Georgia,serif;font-size:clamp(44px,6vw,72px);font-weight:600;line-height:1;color:var(--blue)}
+.verdict .name{font-family:'EB Garamond',Georgia,serif;font-size:clamp(26px,3vw,36px);font-weight:600;color:var(--ink);line-height:1.1}
+.verdict-meta{margin:6px 0 14px;color:var(--text)}
+.stairs{width:100%;height:auto;display:block;margin:6px 0 4px}
+.stairs .step{transition:fill .35s ease}
+.stairs .stepg{cursor:pointer}
+.stairs .stepg:focus{outline:none}
+.stairs .stepg:focus-visible .step,.stairs .stepg.active .step{stroke:var(--ink);stroke-width:3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;cursor:pointer}
+.chip .i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--blue-faint);color:var(--blue);font-weight:700;font-size:12px;font-style:normal}
+.chip[aria-expanded="true"]{border-color:var(--blue);background:var(--blue-faint)}
+.stufeinfo{margin-top:12px;border-left:4px solid var(--blue);background:var(--blue-faint);border-radius:0 10px 10px 0;padding:12px 16px}
+.stufeinfo h3{font-size:16px;margin:0 0 8px}
+.stufeinfo dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:14px}
+.stufeinfo dt{color:var(--muted)}
+.stufeinfo dd{margin:0;color:var(--text)}
+.stufeinfo .infolabel{font-size:13px;font-weight:700;color:var(--blue);margin:0 0 2px}
+.stufeinfo.compare{border-left-color:var(--muted);background:var(--raised)}
+.stufeinfo.compare .infolabel{color:var(--muted)}
+.stufeinfo .infonote{font-size:13px;color:var(--muted);margin:8px 0 0}
+@media (max-width:520px){.stufeinfo dl{grid-template-columns:1fr}.stufeinfo dd{margin-bottom:6px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:2px 0 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.trail{margin:0;padding-left:22px}
+.trail li{margin:0 0 8px}
+.trail li.key{color:var(--ink);font-weight:600}
+.path p{margin:0 0 10px}
+.path .measure{background:var(--blue-faint);border-radius:10px;padding:12px 14px;margin:8px 0}
+.path .measure b{color:var(--ink)}
+.path .src{font-size:13px;color:var(--muted)}
+footer{margin-top:28px;font-size:13px;color:var(--muted);max-width:90ch}
+
+.toptools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.switch{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 8px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.switch input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.intro{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 22px;margin:18px 0 0}
+.intro summary{cursor:pointer;font-weight:700;color:var(--ink);padding:12px 0}
+.intro ol{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.intro li{margin:0 0 6px}
+.intro p{margin:0 0 14px;color:var(--muted);font-size:14px;max-width:80ch}
+.ibtn{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;border-radius:50%;border:1px solid var(--blue);background:var(--raised);color:var(--blue);font:700 13px/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle;padding:0;flex:0 0 auto}
+.ibtn[aria-expanded="true"]{background:var(--blue);color:var(--raised)}
+.infobox{display:none;margin:8px 0 6px;background:var(--blue-faint);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--text);max-width:72ch}
+.infobox.open,body.show-all .infobox{display:block}
+.infobox h3{font-size:15px;margin:0 0 4px}
+.infobox p{margin:0 0 6px}
+.infobox .basis{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+.infobox .basis p{margin:0 0 4px}
+.chiplabel{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:6px}
+.chiplabel.Studie{background:var(--blue);color:var(--raised)}
+.chiplabel.Konzept{background:var(--off);color:var(--ink)}
+.chiplabel.Designentscheid{background:var(--orange-soft);color:var(--orange)}
+.chiplabel.Variante{border:1px dashed var(--muted);color:var(--muted)}
+.chiplabel.Praxisinstrument{background:var(--sand-ish,var(--off));color:var(--ink);border:1px solid var(--line)}
+.instr-link{background:none;border:none;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit}
+.ibar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.ichip{display:inline-flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);text-align:left}
+.ichip small{font-weight:400;font-size:12px;color:var(--muted)}
+.ichip.n2{border-color:var(--blue)}
+.ichip.n2 small{color:var(--blue);font-weight:700}
+.ichip.n0{opacity:.7}
+.ichip[aria-pressed="true"]{background:var(--blue);color:var(--raised);opacity:1}
+.ichip[aria-pressed="true"] small{color:var(--raised)}
+.icard{margin-top:14px;background:var(--blue-faint);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5}
+.icard h3{font-size:16px;margin:0 0 6px}
+.icard p{margin:0 0 8px}
+.icard ul{margin:0 0 8px;padding-left:20px}
+.icard .sub{font-weight:700;color:var(--ink);margin:10px 0 4px}
+.icard .basis{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.stufenrow .st{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-size:12px;font-weight:700;margin-right:3px;border:1px solid var(--line);color:var(--muted)}
+.stufenrow .st.n2{background:var(--blue);color:var(--raised);border-color:var(--blue)}
+.stufenrow .st.n1{border:1px dashed var(--blue);color:var(--blue)}
+.legendmini{font-size:12px;color:var(--muted);margin-left:8px}
+.legendmini .st{width:18px;height:18px}
+.tblwrap{overflow-x:auto;margin:0 0 8px}
+table.mini{border-collapse:collapse;font-size:13px;min-width:420px}
+table.mini th,table.mini td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.mini th{background:var(--surface);color:var(--ink)}
+.refs{display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
+.refs a{color:var(--blue);text-underline-offset:2px}
+.sources{margin-top:28px}
+.sources ol{margin:0;padding-left:22px}
+.sources li{margin:0 0 12px;font-size:14px;max-width:95ch}
+.sources .links{display:block;font-size:13px;margin-top:2px}
+.sources .links a{color:var(--blue)}
+.sources .kind{font-size:12px;color:var(--muted)}
+
+.srcbtn{background:none;border:none;padding:0 0 0 0;color:var(--blue);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;margin-right:10px}
+.openlist{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,20,28,.38);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(800px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:41;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(0,0,0,.18);transform:translateX(24px);opacity:0;transition:transform .22s ease,opacity .22s ease;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.in{transform:none;opacity:1}
+.sgroup{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:1.1rem 0 .4rem;font-weight:600}
+.ilvl{display:inline-block;font-size:.72rem;font-weight:600;padding:.1rem .45rem;border-radius:4px;margin-right:.25rem;vertical-align:1px}
+.ilvl.lvl0{background:var(--ink);color:var(--surface)}
+.ilvl.lvl1{background:var(--blue-soft);color:var(--ink)}
+.ilvl.lvl2{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.fshort{margin:0 0 .3rem;color:var(--ink)}
+.flong{margin:0 0 .9rem;padding-left:.75rem;border-left:2px solid var(--line);color:var(--text);font-size:.93rem;line-height:1.55}
+.simp{margin:.5rem 0 .3rem;font-size:.9rem;line-height:1.5}
+.simpl{color:var(--muted);margin-right:.25rem}
+.drawer[hidden],.drawer-backdrop[hidden]{display:none}
+body.drawer-open{overflow:hidden}
+.dhead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--raised)}
+.dhead h2{font-family:'EB Garamond',Georgia,serif;font-size:24px;font-weight:600;flex:1;outline:none}
+.dclose{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:36px;height:36px;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.dbody{overflow-y:auto;padding:16px 20px 32px;font-size:15px;line-height:1.55}
+.dintro{color:var(--muted);font-size:14px;margin:0 0 12px}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sitem{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text)}
+.sitem:hover{border-color:var(--blue)}
+.stitle{font-weight:700;color:var(--ink)}
+.shint{grid-column:1/-1;font-size:13px;color:var(--blue)}
+.skind{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.sbadge{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;white-space:nowrap;align-self:start}
+.sbadge.full{background:var(--blue);color:var(--raised)}
+.sbadge.short{background:var(--off);color:var(--ink)}
+.shead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sevid{font-size:13px;color:var(--muted)}
+.sapa{margin:0 0 6px;font-size:14px}
+.slinks{margin:0 0 10px;font-size:14px}
+.slinks a{color:var(--blue)}
+.sused{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ulink{border:1px solid var(--blue);background:var(--raised);color:var(--blue);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer}
+.sblock{background:var(--blue-faint);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.sblock h3{font-size:15px;margin:0 0 4px}
+.sblock p{margin:0}
+.sdet{border-top:1px solid var(--line);padding:8px 0}
+.sdet summary{cursor:pointer;font-weight:700;color:var(--ink);padding:4px 0}
+.sdet p{margin:6px 0 4px}
+.sfind{margin:6px 0 4px;padding-left:20px}
+.sfind li{margin:0 0 8px}
+.page{color:var(--muted);font-size:13px;white-space:nowrap}
+.srel{margin:6px 0 0}
+.srel dt{font-weight:700;color:var(--ink);font-size:14px;margin-top:8px}
+.srel dd{margin:2px 0 0}
+.sdet.rel{background:var(--surface)}
+.sprov{margin-top:14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Delegations-Check live</h1>
+      <p class="sub">Wie weit lässt sich diese Aufgabe delegieren? Ändern Sie eine Einschätzung und sehen Sie, wie sich die Stufe verschiebt. Grundlage ist das Maturitätsmodell V0.2.</p>
+    </div>
+    <div class="toptools">
+      <label class="switch"><input type="checkbox" id="showAll"> Alle Erklärungen einblenden</label>
+      <button type="button" class="openlist" id="openSources">Quellen und Zusammenfassungen</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <details class="intro" id="intro" open>
+    <summary>So funktioniert der Check</summary>
+    <ol>
+      <li><b>Aufgabe beschreiben:</b> Wie schwer wiegt ein Fehler, lässt er sich korrigieren, und wo liegt das Wissen? Daraus ergibt sich, wie weit die Aufgabe höchstens delegiert werden kann.</li>
+      <li><b>Voraussetzungen einschätzen:</b> Wählen Sie für jeden Teilaspekt das Band, das am besten beschreibt, was Sie beobachten. Der schwächste Teilaspekt begrenzt die Stufe.</li>
+      <li><b>Ergebnis lesen:</b> Rechts sehen Sie die vorgeschlagene Stufe, wie sie zustande kommt und was der nächste Entwicklungsschritt wäre.</li>
+    </ol>
+    <p>Hinter jedem <span class="ibtn" aria-hidden="true" style="cursor:default">i</span> steht eine kurze Erklärung mit Angabe, worauf sie sich stützt: <span class="chiplabel Studie">Studie</span><span class="chiplabel Konzept">Konzept</span><span class="chiplabel Designentscheid">Designentscheid</span>. Die Quellen sind unten verlinkt.</p>
+  </details>
+
+  <nav class="cases" id="cases" aria-label="Fälle"></nav>
+
+  <main class="grid">
+    <section aria-label="Eingaben">
+      <div class="panel casehead">
+        <label class="hint" for="caseName">Fall</label>
+        <input id="caseName" type="text" autocomplete="off">
+        <textarea id="caseDesc" aria-label="Beschreibung des Falls" rows="2"></textarea>
+        <div class="caseactions">
+          <button class="link" id="dupCase" type="button">Fall kopieren</button>
+          <button class="link" id="delCase" type="button">Fall löschen</button>
+          <button class="link" id="resetAll" type="button">Beispiele wiederherstellen</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 id="h-aufgabe">Teil 2 · Aufgabenprofil</h2>
+        <div class="q"><div class="lbl">Folgen eines Fehlers<small>Sicherheit, Recht, Finanzen, Reputation zählen als hoch</small></div><div class="seg" id="folgen"></div></div>
+        <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" id="korr"></div></div>
+        <label class="check"><input type="checkbox" id="neu"><span>Aufgabe ist für die Organisation neu<small>senkt die Obergrenze um eine Stufe</small></span></label>
+        <label class="check"><input type="checkbox" id="rot"><span>Verantwortung ist rechtlich nicht übertragbar<small>rote Linie: höchstens Stufe 3</small></span></label>
+        <label class="check"><input type="checkbox" id="wissen"><span>Das nötige Wissen liegt bei der Person<small>Untergrenze: mindestens Stufe 2</small></span></label>
+      </div>
+
+      <div class="panel">
+        <h2 id="h-reife">Teil 3 · Delegationsreife</h2>
+        <p class="hint" id="h-engpass" style="margin-bottom:10px">Band pro Teilaspekt. Der schwächste Teilaspekt begrenzt die Stufe.</p>
+        <div id="aspects"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Verlauf und Begleitung</h2>
+        <label class="check"><input type="checkbox" id="bewaehrt"><span>Die tiefere Stufe im Band hat sich bewährt<small>Bandregel: erst dann gilt die höhere Stufe des Bandes (2 statt 1, 5 statt 4)</small></span></label>
+        <label class="check"><input type="checkbox" id="kap"><span>Die Führungskraft hat in den nächsten Wochen Zeit für die Begleitung<small>Kapazität wirkt im Entwicklungspfad, nicht als Engpass</small></span></label>
+      </div>
+
+      <div class="panel variants">
+        <h2>Offene Entscheide zum Ausprobieren</h2>
+        <p class="hint">Diese Varianten sind nicht Teil von V0.2. Sie zeigen, was ein Entscheid der Gruppe am Ergebnis ändern würde.</p>
+        <label class="check"><input type="checkbox" id="vStaerken"><span>Einsatz von Stärken als eigene Dimension<small>zusätzlicher Teilaspekt, der ebenfalls zum Engpass werden kann (van Woerkom &amp; Meyers, 2015)</small></span></label>
+        <label class="check"><input type="checkbox" id="vAusgleich"><span>Ausgleich durch Vertrauen<small>Liegt Vertrauen im Band 4–5, zählen Kompetenz und Motivation im Band 3 wie Band 4–5</small></span></label>
+      </div>
+    </section>
+
+    <section class="result" aria-label="Ergebnis">
+      <div class="panel" aria-live="polite">
+        <div class="verdict"><span class="big" id="vNum"></span><span class="name" id="vName"></span></div>
+        <p class="verdict-meta" id="vMeta"></p>
+        <svg class="stairs" id="stairs" viewBox="0 0 760 330" role="img" aria-label="Treppe der fünf Delegationsstufen mit den Grenzen"></svg>
+        <p class="legend"><span><i style="border-color:var(--muted);border-top-style:dashed"></i>Grenze Aufgabe</span><span><i style="border-color:var(--orange)"></i>Grenze Reife</span><span><i style="border-color:var(--ink);border-top-style:dotted"></i>Untergrenze</span><span><i style="border:none;height:12px;width:14px;background:var(--orange-soft);vertical-align:-1px"></i>von der Aufgabe erlaubt, durch die Reife begrenzt</span></p>
+        <p class="hint" style="margin-top:14px">Unten steht die Beschreibung der vorgeschlagenen Stufe. Mit der Maus über eine andere Stufe fahren, um sie zu vergleichen.</p>
+        <div class="chips" id="chips"></div>
+        <div class="stufeinfo" id="stufeInfo" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <h2>So kommt die Stufe zustande</h2>
+        <ol class="trail" id="trail"></ol>
+      </div>
+      <div class="panel path">
+        <h2 id="h-pfad">Teil 4 · Entwicklungspfad</h2>
+        <div id="path"></div>
+      </div>
+      <div class="panel" id="instrPanel">
+        <h2 id="h-instr">Instrumente</h2>
+        <p class="hint" id="instrFor"></p>
+        <div class="ibar" id="instrBar"></div>
+        <div class="icard" id="instrCard" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel sources" id="quellen" aria-labelledby="h-quellen">
+    <h2 id="h-quellen">Quellen</h2>
+    <p class="hint" style="margin-bottom:12px">Pro Quelle: <b>DOI</b> führt zum Verlag (Volltext oft nur im FHNW-Netz oder mit VPN), <b>Swisscovery</b> sucht im Katalog der FHNW, <b>frei zugänglich</b> führt zu einer frei lesbaren Fassung, wo eine gefunden wurde, sonst sucht <b>Google Scholar</b> danach.</p>
+    <ol id="srcList"></ol>
+  </section>
+
+  <footer>Heuristisches Orientierungsmodell, kein validiertes Instrument. Zahlen der Risikotabelle, Engpassprinzip, Bandregel und Verhaltensanker sind Designentscheidungen der Lerngruppe 2 und werden in den Interviews geprüft. Änderungen werden nur in diesem Browser gespeichert.</footer>
+</div>
+
+<div class="drawer-backdrop" id="dBack" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="dhead">
+    <button type="button" class="link" id="dBackBtn" hidden>‹ Alle Quellen</button>
+    <h2 id="dTitle" tabindex="-1">Quellen</h2>
+    <button type="button" class="dclose" id="dClose" aria-label="Schliessen">×</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+<script>
+const STUFEN = [
+  null,
+  {name:'Ausführen', meta:'Die Führungskraft entscheidet. Enge Vorgaben, Zwischenkontrollen. Instrument: Aufgabenbeschreibung.'},
+  {name:'Vorschlagen', meta:'Die Person erarbeitet Optionen, die Führungskraft wählt aus und begründet. Instrument: Aufgabenbeschreibung mit Entscheidungskriterien.'},
+  {name:'Entscheiden mit Freigabe', meta:'Die Person entscheidet, die Führungskraft gibt vor der Umsetzung frei. Instrumente: Kompetenzbeschreibung, RACI.'},
+  {name:'Entscheiden und informieren', meta:'Die Person entscheidet und informiert im Nachgang, vereinbarte Checkpoints. Instrumente: Kompetenz- und Verantwortungsbeschreibung.'},
+  {name:'Volle Verantwortung', meta:'Die Person trägt auch die Ergebnisverantwortung. Ergebnisreview und Zielvereinbarung. Instrument: Rollenbeschreibung.'}
+];
+const DETAILS = [
+  null,
+  {who:'Die Führungskraft', akv:'Nur die Aufgabe', ctrl:'Enge Vorgaben und Zwischenkontrollen', instr:'Aufgabenbeschreibung, Checkliste', raci:'Person: I · Führungskraft: R + A', note:'Passt zu neuen Aufgaben, neuen Personen oder sehr hohen Folgen.'},
+  {who:'Die Führungskraft, auf Basis von Optionen der Person', akv:'Aufgabe und Analyse', ctrl:'Die Führungskraft wählt aus und begründet ihren Entscheid', instr:'Aufgabenbeschreibung mit Entscheidungskriterien', raci:'Person: C · Führungskraft: R + A', note:'Sinnvoll, wenn das Wissen bei der Person liegt, die Folgen aber einen Entscheid der Führungskraft verlangen.'},
+  {who:'Die Person, die Führungskraft kann ein Veto einlegen', akv:'Aufgabe und Entscheidungsbefugnis unter Vorbehalt', ctrl:'Freigabe vor der Umsetzung', instr:'Kompetenzbeschreibung, RACI-Matrix', raci:'Person: R · Führungskraft: A', note:'Bei hohem Zeitdruck vermeiden, weil die Freigabe Zeit kostet.'},
+  {who:'Die Person', akv:'Aufgabe, Befugnis und Umsetzungsverantwortung', ctrl:'Information im Nachgang, vereinbarte Checkpoints', instr:'Kompetenz- und Verantwortungsbeschreibung, RACI-Matrix', raci:'Person: R + A · Führungskraft: I', note:'Die Grenzen, etwa Beträge oder Ausnahmen, müssen vorab klar vereinbart sein.'},
+  {who:'Die Person, inklusive Ergebnis', akv:'Aufgabe, Befugnis und Verantwortung vollständig, inklusive Ergebnisverantwortung', ctrl:'Ergebnisreview und Zielvereinbarung', instr:'Stellen- oder Rollenbeschreibung, Verantwortungsbeschreibung', raci:'Person: R + A · Führungskraft: I über das Ergebnisreview', note:'Nicht automatisch das Ziel, hohe Delegation kann auch belasten (Cheong et al., 2016). Die Verantwortung für die Wahl der Stufe bleibt bei der Führungskraft.'}
+];
+const BANDS = [['a','1–2'],['b','3'],['c','4–5']];
+const ASPECTS = [
+  {id:'komp', dim:'Mitarbeitende', name:'Kompetenz der Person',
+   anchors:['Fragt bei den meisten Arbeitsschritten nach und schliesst nur mit Anleitung korrekt ab.','Erledigt Standardfälle selbständig und meldet Ausnahmen, bevor sie oder er handelt.','Erkennt Ausnahmen selbst, löst sie begründet und meldet sich an vereinbarten Grenzen.'],
+   measure:'Eine Stufe tiefer einsteigen und Fälle gemeinsam auswerten. Mit gut korrigierbaren Fällen beginnen, gezielt zu den Ausnahmen schulen.', src:'Eigene Setzung; zu Anlaufkosten vgl. Lorinkova et al. (2013)'},
+  {id:'mot', dim:'Mitarbeitende', name:'Motivation',
+   anchors:['Übernimmt Aufgaben, gibt Entscheidungen aber an die Führungskraft zurück.','Bringt eigene Lösungsvorschläge und holt vor der Umsetzung Bestätigung ein.','Entscheidet im vereinbarten Rahmen und steht bei Fehlern dazu.'],
+   measure:'Klären, warum die Person zögert: Unsicherheit, Überlastung oder kein Interesse. Sinn erklären, Rückendeckung bei Fehlern zusichern. Bei Überlastung nicht erhöhen.', src:'Cheong et al. (2016)'},
+  {id:'bereit', dim:'Führungskraft', name:'Bereitschaft abzugeben',
+   anchors:['Prüft Zwischenergebnisse ungefragt und korrigiert Details.','Will die Lösung vor der Umsetzung sehen, verzichtet auf Detailkorrekturen.','Lässt andere Lösungswege zu und greift nur an vereinbarten Grenzen ein.'],
+   measure:'Mit leicht korrigierbaren Aufgaben beginnen. Feste Checkpoints statt ungeplantem Nachschauen. Erfahrungen mit Kolleginnen und Kollegen reflektieren.', src:'Eigene Setzung, in den Interviews prüfen'},
+  {id:'steuer', dim:'Führungskraft', name:'Steuerung',
+   anchors:['Gibt die Arbeitsschritte vor.','Formuliert Ziel, Kriterien und wann eine Freigabe nötig ist.','Vereinbart Ziel, Grenzen und Checkpoints und gibt Rückmeldung zum Ergebnis.'],
+   measure:'Delegationsgespräch mit festen Bestandteilen: Ziel, Grenzen, Checkpoints, Art der Rückmeldung.', src:'Locke & Latham (2002)'},
+  {id:'vertr', dim:'Beziehung', name:'Vertrauen',
+   anchors:['Zusagen werden nicht verlässlich eingehalten, Probleme werden verschwiegen.','Zusagen werden eingehalten, die Führungskraft traut der Person die Aufgabe fachlich zu.','Probleme werden offen angesprochen. Beide gehen davon aus, dass die andere Seite im gemeinsamen Interesse handelt.'],
+   measure:'Zusagen konsequent einhalten, Informationen offen teilen, Fehler gemeinsam auswerten.', src:'Mayer et al. (1995)'},
+  {id:'org', dim:'Organisation', name:'Klarheit und Kultur',
+   anchors:['Niemand kann sagen, wer bei dieser Aufgabe entscheiden darf. Fehler führen zur Suche nach Schuldigen.','Befugnisse sind mündlich geklärt, Fehler werden besprochen.','Befugnisse sind schriftlich festgehalten und bekannt. Fehler werden ausgewertet, um Abläufe zu verbessern.'],
+   measure:'Befugnisse schriftlich festhalten (Kompetenzbeschreibung, RACI), wenn nötig an die nächsthöhere Stelle eskalieren. Diesen Engpass kann die Führungskraft oft nicht allein beheben.', src:'Edmondson (1999); Schreyögg & Geiger (2016)'},
+  {id:'staerken', dim:'Variante', name:'Einsatz von Stärken', variant:true,
+   anchors:['Die Aufgabe nutzt kaum Stärken der Person.','Die Aufgabe nutzt einzelne Stärken der Person.','Die Aufgabe passt klar zu den Stärken der Person.'],
+   measure:'Aufgabe so zuschneiden, dass sie an die Stärken der Person anknüpft, oder eine Person mit passenden Stärken wählen.', src:'van Woerkom & Meyers (2015); Anker sind ein Vorschlag'}
+];
+const TABLE = {gering:{leicht:5,schwer:4}, mittel:{leicht:4,schwer:3}, hoch:{leicht:3,schwer:2}};
+
+const EXAMPLES = [
+  {id:'ex1', name:'Kundenreklamationen, Standardfälle', desc:'Eine Teamleiterin will die Bearbeitung von Standardreklamationen abgeben. Der Mitarbeiter kennt die Kunden besser als sie. Kulanzbefugnisse sind nirgends geregelt.',
+   folgen:'mittel', korr:'leicht', neu:false, rot:false, wissen:true, bewaehrt:false, kap:true,
+   bands:{komp:'c',mot:'c',bereit:'b',steuer:'b',vertr:'c',org:'a',staerken:'c'}},
+  {id:'ex2', name:'Kundenreklamationen, grosse Kulanzfälle', desc:'Gleiche Konstellation, aber Gutschriften über einer Betragsschwelle. Hohe finanzielle Folgen, kaum rückgängig zu machen.',
+   folgen:'hoch', korr:'schwer', neu:false, rot:false, wissen:true, bewaehrt:false, kap:true,
+   bands:{komp:'c',mot:'c',bereit:'b',steuer:'b',vertr:'c',org:'a',staerken:'c'}},
+  {id:'ex3', name:'Monatsreporting an neue Mitarbeiterin', desc:'Eine neue, sehr motivierte Mitarbeiterin soll das monatliche Reporting übernehmen. Fehler fallen vor dem Versand auf und sind leicht zu korrigieren.',
+   folgen:'gering', korr:'leicht', neu:false, rot:false, wissen:false, bewaehrt:false, kap:true,
+   bands:{komp:'a',mot:'c',bereit:'c',steuer:'c',vertr:'b',org:'c',staerken:'b'}},
+  {id:'ex4', name:'Ferienplanung des Teams', desc:'Ein Teamleiter möchte die Ferienplanung an eine erfahrene Kollegin abgeben, prüft aber bisher jeden Entwurf selbst und ändert Details.',
+   folgen:'gering', korr:'leicht', neu:false, rot:false, wissen:false, bewaehrt:false, kap:false,
+   bands:{komp:'c',mot:'b',bereit:'a',steuer:'b',vertr:'c',org:'c',staerken:'b'}},
+  {id:'ex5', name:'Internes Projekt an Fachperson', desc:'Eine erfahrene Fachperson soll ein internes Verbesserungsprojekt leiten. Projektleitung ist für sie fachlich teilweise neu, das Vertrauen ist hoch.',
+   folgen:'mittel', korr:'leicht', neu:false, rot:false, wissen:true, bewaehrt:false, kap:true,
+   bands:{komp:'b',mot:'c',bereit:'c',steuer:'c',vertr:'c',org:'c',staerken:'c'}},
+  {id:'ex6', name:'Neues Lieferantenauswahlverfahren', desc:'Ein erfahrener Einkäufer soll die Lieferantenauswahl nach einem für die Firma neuen Verfahren durchführen. Fehlentscheide sind teuer und schwer umkehrbar.',
+   folgen:'mittel', korr:'schwer', neu:true, rot:false, wissen:true, bewaehrt:false, kap:true,
+   bands:{komp:'c',mot:'c',bereit:'b',steuer:'c',vertr:'c',org:'b',staerken:'c'}}
+];
+
+const KEY = 'delegations-check-live:v1';
+let store = load();
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function defaults(){return {cases:clone(EXAMPLES), current:'ex1', variants:{staerken:false, ausgleich:false}}}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){const s = JSON.parse(raw); if(s && Array.isArray(s.cases) && s.cases.length) return s;}
+  }catch(e){}
+  return defaults();
+}
+let statusTimer;
+function save(){
+  const el = document.getElementById('status');
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); el.textContent = 'In diesem Browser gespeichert'; }
+  catch(e){ el.textContent = 'Speichern nicht möglich, Änderungen gelten nur bis zum Schliessen'; }
+  clearTimeout(statusTimer); statusTimer = setTimeout(()=>{el.textContent='';}, 2200);
+}
+function cur(){return store.cases.find(c=>c.id===store.current) || store.cases[0]}
+
+function segment(container, name, options, value, onChange){
+  container.innerHTML = '';
+  container.setAttribute('role','radiogroup');
+  options.forEach(([val,label])=>{
+    const l = document.createElement('label');
+    const i = document.createElement('input');
+    i.type='radio'; i.name=name; i.value=val; i.checked = (val===value);
+    i.addEventListener('change',()=>onChange(val));
+    const s = document.createElement('span'); s.textContent = label;
+    l.append(i,s); container.append(l);
+  });
+}
+
+function renderCases(){
+  const nav = document.getElementById('cases'); nav.innerHTML='';
+  store.cases.forEach(c=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='case-btn'; b.textContent=c.name || 'Ohne Titel';
+    b.setAttribute('aria-pressed', String(c.id===store.current));
+    b.addEventListener('click',()=>{store.current=c.id; save(); renderAll();});
+    nav.append(b);
+  });
+  const add = document.createElement('button');
+  add.type='button'; add.className='case-btn add'; add.textContent='+ Neuer Fall';
+  add.addEventListener('click',()=>{
+    const c = {id:'c'+Date.now(), name:'Eigener Fall', desc:'', folgen:'mittel', korr:'leicht', neu:false, rot:false, wissen:false, bewaehrt:false, kap:true,
+      bands:{komp:'b',mot:'b',bereit:'b',steuer:'b',vertr:'b',org:'b',staerken:'b'}};
+    store.cases.push(c); store.current=c.id; save(); renderAll();
+    document.getElementById('caseName').select();
+  });
+  nav.append(add);
+}
+
+function renderInputs(){
+  const c = cur();
+  document.getElementById('caseName').value = c.name;
+  document.getElementById('caseDesc').value = c.desc;
+  segment(document.getElementById('folgen'),'folgen',[['gering','gering'],['mittel','mittel'],['hoch','hoch']],c.folgen,v=>{c.folgen=v;changed();});
+  segment(document.getElementById('korr'),'korr',[['leicht','leicht'],['schwer','schwer']],c.korr,v=>{c.korr=v;changed();});
+  ['neu','rot','wissen','bewaehrt','kap'].forEach(k=>{document.getElementById(k).checked=!!c[k];});
+  document.getElementById('vStaerken').checked = store.variants.staerken;
+  document.getElementById('vAusgleich').checked = store.variants.ausgleich;
+
+  const box = document.getElementById('aspects'); box.innerHTML='';
+  let lastDim='';
+  ASPECTS.filter(a=>!a.variant || store.variants.staerken).forEach(a=>{
+    if(a.dim!==lastDim){const d=document.createElement('p'); d.className='dimname'; d.textContent = a.variant ? 'Variante: Stärken' : a.dim; box.append(d); lastDim=a.dim;}
+    const wrap = document.createElement('div'); wrap.className='aspect'; wrap.id='asp-'+a.id;
+    const q = document.createElement('div'); q.className='q';
+    const lbl = document.createElement('div'); lbl.className='lbl'; lbl.innerHTML = '<span></span><span class="badge" hidden>Engpass</span>';
+    lbl.firstChild.textContent = a.name;
+    attachInfo(lbl, a.id, null, lbl.querySelector('.badge'));
+    const seg = document.createElement('div'); seg.className='seg';
+    seg.setAttribute('aria-label', a.name);
+    segment(seg,'b-'+a.id,BANDS,c.bands[a.id]||'b',v=>{c.bands[a.id]=v;changed();});
+    q.append(lbl,seg);
+    const an = document.createElement('p'); an.className='anchor';
+    wrap.append(q,an); box.append(wrap);
+    placeBox(a.id, an);
+  });
+}
+
+function bandStufe(b,bew){return b==='a' ? (bew?2:1) : b==='b' ? 3 : (bew?5:4);}
+
+function compute(c){
+  const v = store.variants, trail=[];
+  let t = TABLE[c.folgen][c.korr];
+  trail.push({t:`Folgen ${c.folgen}, ${c.korr} korrigierbar: Obergrenze aus der Aufgabe ist Stufe ${t}.`});
+  if(c.neu){ const o=t; t=Math.max(1,t-1); trail.push({t:`Die Aufgabe ist für die Organisation neu: Obergrenze sinkt von ${o} auf ${t}.`}); }
+  if(c.rot && t>3){ trail.push({t:`Rote Linie: Verantwortung ist nicht übertragbar, Obergrenze sinkt auf 3.`}); t=3; }
+  else if(c.rot){ trail.push({t:`Rote Linie gilt, die Obergrenze liegt bereits bei höchstens 3.`}); }
+
+  const active = ASPECTS.filter(a=>!a.variant || v.staerken);
+  const eff = {}, notes=[];
+  active.forEach(a=>{
+    let b = c.bands[a.id]||'b';
+    if(v.ausgleich && (a.id==='komp'||a.id==='mot') && b==='b' && c.bands.vertr==='c'){ b='c'; notes.push(a.name); }
+    eff[a.id]=b;
+  });
+  if(notes.length) trail.push({t:`Variante Ausgleich: Hohes Vertrauen hebt ${notes.join(' und ')} von Band 3 auf Band 4–5.`});
+  const vals = active.map(a=>({a, s:bandStufe(eff[a.id], c.bewaehrt)}));
+  const r = Math.min(...vals.map(x=>x.s));
+  const weakest = vals.filter(x=>x.s===r).map(x=>x.a);
+  const bandTxt = BANDS.find(b=>b[0]===eff[weakest[0].id])[1];
+  trail.push({t:`Delegationsreife: Der schwächste Teilaspekt (${weakest.map(a=>a.name).join(', ')}, Band ${bandTxt}) ergibt Stufe ${r}${c.bewaehrt?' (tiefere Stufe hat sich bewährt)':' nach der Bandregel'}.`});
+
+  let res = Math.min(t,r);
+  trail.push({t:`Es gilt die tiefere der beiden Obergrenzen: Stufe ${res}.`, key:true});
+  let floor = c.wissen ? 2 : null, floorUsed=false;
+  if(floor && res<floor){
+    floorUsed=true;
+    trail.push({t: t<floor ? `Konflikt: Die Untergrenze liegt über der Obergrenze der Aufgabe. Es gilt Stufe 2, die Führungskraft entscheidet auf Basis der Optionen der Person.` : `Das Wissen liegt bei der Person: Die Untergrenze hebt auf Stufe 2.`, key:true});
+    res=floor;
+  }
+  let limiter;
+  if(floorUsed) limiter='floor';
+  else if(t<r) limiter='task';
+  else if(r<t) limiter='reife';
+  else limiter='both';
+  return {t, r, res, floor, floorUsed, weakest, eff, limiter, active};
+}
+
+function renderResult(){
+  const c = cur(), x = compute(c);
+  currentRes = x.res;
+  document.getElementById('vNum').textContent = 'Stufe '+x.res;
+  document.getElementById('vName').textContent = STUFEN[x.res].name;
+  document.getElementById('vMeta').textContent = STUFEN[x.res].meta;
+
+  // Anker und Engpass markieren
+  x.active.forEach(a=>{
+    const w = document.getElementById('asp-'+a.id); if(!w) return;
+    const idx = BANDS.findIndex(b=>b[0]===(c.bands[a.id]||'b'));
+    w.querySelector('.anchor').textContent = a.anchors[idx];
+    const isE = x.weakest.includes(a) && x.r <= x.t && x.weakest.length < x.active.length;
+    w.classList.toggle('engpass', isE);
+    w.querySelector('.badge').hidden = !isE;
+  });
+
+  // Treppe
+  const svg = document.getElementById('stairs');
+  const base=300, unit=52, w=100, gap=16, x0=10;
+  const css = getComputedStyle(document.documentElement);
+  const col = n=>css.getPropertyValue(n).trim();
+  let out='';
+  const lim = Math.min(x.t,x.r);
+  for(let i=1;i<=5;i++){
+    const h=i*unit, xx=x0+(i-1)*(w+gap), y=base-h;
+    let fill = col('--off');
+    if(i===x.res) fill = col('--blue');
+    else if(i<x.res) fill = col('--blue-soft');
+    else if(i<=x.t && i>lim) fill = col('--orange-soft');
+    out += `<g class="stepg" data-s="${i}" tabindex="0" role="button" aria-label="Stufe ${i}, ${STUFEN[i].name}: Beschreibung anzeigen">`;
+    out += `<rect class="step" x="${xx}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}"/>`;
+    out += `<text x="${xx+w/2}" y="${y+30}" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="26" font-weight="600" fill="${i===x.res?col('--raised'):col('--ink')}">${i}</text>`;
+    out += `<text x="${xx+w/2}" y="${base+22}" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-size="13" fill="${col('--muted')}">${['','Ausführen','Vorschlagen','mit Freigabe','informieren','volle Verantw.'][i]}</text>`;
+    out += `</g>`;
+  }
+  const right = x0+5*(w+gap)-gap;
+  const lines = [
+    {s:x.t, c:col('--muted'), dash:'8 6', w:3, label:'Grenze Aufgabe'},
+    {s:x.r, c:col('--orange'), dash:'', w:3, label:'Grenze Reife'}
+  ];
+  if(x.floor) lines.push({s:x.floor, c:col('--ink'), dash:'2 5', w:3, label:'Untergrenze', floor:true});
+  const used = {};
+  lines.forEach(L=>{
+    const y = L.floor ? base-(L.s-1)*unit : base-L.s*unit;
+    out += `<line x1="${x0-4}" x2="${right+8}" y1="${y}" y2="${y}" stroke="${L.c}" stroke-width="${L.w}" ${L.dash?`stroke-dasharray="${L.dash}"`:''} stroke-linecap="round"/>`;
+    const k = Math.round(y); used[k]=(used[k]||0)+1;
+    const ly = y + 5 + (used[k]-1)*18;
+    out += `<text x="${right+16}" y="${ly}" font-family="Public Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="${L.c}">${L.label} ${L.s}</text>`;
+  });
+  svg.innerHTML = out;
+  bindSteps();
+  svg.setAttribute('aria-label', `Ergebnis Stufe ${x.res}. Grenze aus der Aufgabe ${x.t}, Grenze aus der Reife ${x.r}${x.floor?', Untergrenze 2':''}.`);
+
+  // Herleitung
+  const tr = document.getElementById('trail'); tr.innerHTML='';
+  buildTrail(c).forEach(s=>{const li=document.createElement('li'); li.textContent=s.t; if(s.key) li.className='key'; tr.append(li);});
+
+  // Entwicklungspfad
+  renderPath(c,x);
+  if(typeof renderInstruments==='function') renderInstruments();
+}
+
+function buildTrail(c){
+  // compute liefert die Herleitung; hier ein zweiter Durchlauf, damit die Liste unabhängig bleibt
+  const v = store.variants, trail=[];
+  let t = TABLE[c.folgen][c.korr];
+  trail.push({t:`Folgen ${c.folgen}, ${c.korr} korrigierbar: Die Aufgabe erlaubt höchstens Stufe ${t}.`});
+  if(c.neu){ const o=t; t=Math.max(1,t-1); trail.push({t:`Die Aufgabe ist für die Organisation neu: Obergrenze sinkt von ${o} auf ${t}.`}); }
+  if(c.rot){ if(t>3){trail.push({t:'Rote Linie: Verantwortung ist rechtlich nicht übertragbar, Obergrenze sinkt auf 3.'}); t=3;} else trail.push({t:'Rote Linie gilt, die Obergrenze liegt bereits bei höchstens 3.'}); }
+  const x = compute(c);
+  const raised = x.active.filter(a=>(c.bands[a.id]||'b')!==x.eff[a.id]).map(a=>a.name);
+  if(raised.length) trail.push({t:`Variante Ausgleich: Hohes Vertrauen hebt ${raised.join(' und ')} von Band 3 auf Band 4–5.`});
+  const band = BANDS.find(b=>b[0]===x.eff[x.weakest[0].id])[1];
+  const why = c.bewaehrt?', weil sich die tiefere Stufe bewährt hat':' nach der Bandregel';
+  if(x.weakest.length===x.active.length) trail.push({t:`Delegationsreife: Alle Teilaspekte liegen im Band ${band}. Das ergibt Stufe ${x.r}${why}.`});
+  else trail.push({t:`Delegationsreife: Am schwächsten ist ${x.weakest.map(a=>a.name).join(', ')} (Band ${band}). Das ergibt Stufe ${x.r}${why}.`});
+  const m = Math.min(x.t,x.r);
+  trail.push({t:`Es gilt die tiefere der beiden Obergrenzen: Stufe ${m}.`, key:!x.floorUsed});
+  if(x.floorUsed){
+    trail.push({t: x.t<2 ? 'Konflikt: Die Untergrenze liegt über der Obergrenze der Aufgabe. Es gilt Stufe 2, die Führungskraft entscheidet auf Basis der Optionen der Person.' : 'Das Wissen liegt bei der Person: Die Untergrenze hebt auf Stufe 2.', key:true});
+  }
+  return trail;
+}
+
+function renderPath(c,x){
+  const p = document.getElementById('path'); p.innerHTML='';
+  const add = (html,cls)=>{const e=document.createElement(cls==='measure'?'div':'p'); if(cls) e.className=cls; e.innerHTML=html; p.append(e); return e;};
+  const esc = s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  if(x.res>=5){ add('Die höchste Stufe ist erreicht. Neu einschätzen zum festen Termin und bei Anlass: gravierender Fehler, Rollenwechsel, veränderte Aufgabe.'); return; }
+  const target = x.res+1;
+  add(`Ziel ist <b>Stufe ${target} · ${STUFEN[target].name}</b>. Erhöht wird immer nur um eine Stufe.`);
+  if(target > x.t){
+    add('Die Aufgabe selbst begrenzt. Eine höhere Stufe ist erst möglich, wenn sich das Aufgabenprofil ändert, zum Beispiel weil Fehler besser korrigierbar werden oder eine Betragsgrenze den Rahmen enger fasst.','measure');
+    return;
+  }
+  const need = x.active.filter(a=>bandStufe(x.eff[a.id], c.bewaehrt) < target);
+  if(need.length){
+    need.forEach(a=>{ add(`<b>${esc(a.name)}:</b> ${esc(a.measure)}<br><span class="src">${esc(a.src)}</span>`,'measure'); });
+  } else {
+    add(`Alle Teilaspekte tragen Stufe ${target}, sobald sich Stufe ${x.res} bewährt hat. Haken bei «tiefere Stufe hat sich bewährt» setzen, um das zu zeigen.`,'measure');
+  }
+  add(c.kap ? 'Die Führungskraft hat Zeit für die Begleitung. Termin für die neue Einschätzung festlegen.' : '<b>Kapazität fehlt:</b> Den Wechsel bewusst verschieben, statt ohne Begleitung zu erhöhen.');
+}
+
+let pinned = null, currentRes = 1;
+function showInfo(i){
+  const box = document.getElementById('stufeInfo');
+  if(!i) i = currentRes;
+  const d = DETAILS[i];
+  const isRes = (i === currentRes);
+  box.classList.toggle('compare', !isRes);
+  box.innerHTML = `<p class="infolabel">${isRes ? 'Vorgeschlagene Stufe' : 'Zum Vergleich · vorgeschlagen ist Stufe ' + currentRes}</p><h3>Stufe ${i} · ${STUFEN[i].name}</h3><dl><dt>Wer entscheidet</dt><dd>${d.who}</dd><dt>Was übertragen wird</dt><dd>${d.akv}</dd><dt>Steuerung</dt><dd>${d.ctrl}</dd><dt>Instrumente</dt><dd>${instrLinks(i)}</dd><dt>RACI</dt><dd>${d.raci}</dd></dl><p class="infonote">${d.note}</p>`;
+  markInfo(i);
+}
+function markInfo(i){
+  document.querySelectorAll('.stepg').forEach(g=>g.classList.toggle('active', String(i)===g.dataset.s));
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-expanded', String(String(i)===c.dataset.s)));
+}
+function togglePin(i){ pinned = (pinned===i) ? null : i; showInfo(pinned); }
+function hookInfo(el, i){
+  el.addEventListener('mouseenter',()=>showInfo(i));
+  el.addEventListener('mouseleave',()=>showInfo(pinned));
+  el.addEventListener('click',()=>togglePin(i));
+}
+function bindSteps(){
+  document.querySelectorAll('.stepg').forEach(g=>{
+    const i = +g.dataset.s;
+    hookInfo(g, i);
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); togglePin(i); } });
+  });
+  showInfo(pinned);
+}
+function renderChips(){
+  const box = document.getElementById('chips'); box.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.dataset.s=i;
+    b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','stufeInfo');
+    b.innerHTML = `<span class="i" aria-hidden="true">i</span>${i} · ${STUFEN[i].name}`;
+    hookInfo(b, i);
+    box.append(b);
+  }
+}
+function changed(){ save(); renderResult(); }
+function renderAll(){ renderCases(); renderInputs(); renderResult(); }
+
+document.getElementById('caseName').addEventListener('input',e=>{cur().name=e.target.value; save(); renderCases();});
+document.getElementById('caseDesc').addEventListener('input',e=>{cur().desc=e.target.value; save();});
+['neu','rot','wissen','bewaehrt','kap'].forEach(k=>document.getElementById(k).addEventListener('change',e=>{cur()[k]=e.target.checked; changed();}));
+document.getElementById('vStaerken').addEventListener('change',e=>{store.variants.staerken=e.target.checked; save(); renderInputs(); renderResult();});
+document.getElementById('vAusgleich').addEventListener('change',e=>{store.variants.ausgleich=e.target.checked; changed();});
+document.getElementById('dupCase').addEventListener('click',()=>{const c=clone(cur()); c.id='c'+Date.now(); c.name=c.name+' (Kopie)'; store.cases.push(c); store.current=c.id; save(); renderAll();});
+document.getElementById('delCase').addEventListener('click',()=>{
+  if(store.cases.length<2){ document.getElementById('status').textContent='Der letzte Fall kann nicht gelöscht werden'; return; }
+  if(!confirm(`Fall «${cur().name}» löschen?`)) return;
+  store.cases = store.cases.filter(c=>c.id!==store.current); store.current = store.cases[0].id; save(); renderAll();
+});
+document.getElementById('resetAll').addEventListener('click',()=>{
+  if(!confirm('Alle Fälle auf die Beispiele zurücksetzen? Eigene Fälle und Änderungen gehen verloren.')) return;
+  store = defaults(); save(); renderAll();
+});
+// ---------- Quellen ----------
+const SRC = {
+  tannenbaum:{short:'Tannenbaum & Schmidt (1958)', kind:'Konzeptioneller Fachartikel',
+    apa:'Tannenbaum, R., & Schmidt, W. H. (1958). How to choose a leadership pattern. <i>Harvard Business Review, 36</i>(2), 95–101.',
+    q:'Tannenbaum Schmidt How to choose a leadership pattern'},
+  vroom:{short:'Vroom & Jago (2007)', kind:'Übersichtsartikel', doi:'10.1037/0003-066X.62.1.17',
+    apa:'Vroom, V. H., & Jago, A. G. (2007). The role of the situation in leadership. <i>American Psychologist, 62</i>(1), 17–24.',
+    q:'The role of the situation in leadership Vroom Jago'},
+  yuklfu:{short:'Yukl & Fu (1999)', kind:'Befragungsstudie (Querschnitt)', doiUrl:'https://doi.org/10.1002/(SICI)1099-1379(199903)20:2%3C219::AID-JOB922%3E3.0.CO;2-8',
+    oa:'https://core.ac.uk/download/205208894.pdf',
+    apa:'Yukl, G., & Fu, P. P. (1999). Determinants of delegation and consultation by managers. <i>Journal of Organizational Behavior, 20</i>(2), 219–232.',
+    q:'Determinants of delegation and consultation by managers'},
+  lee:{short:'Lee et al. (2018)', kind:'Metaanalyse', doi:'10.1002/job.2220',
+    oa:'https://ore.exeter.ac.uk/repository/handle/10871/29001',
+    apa:'Lee, A., Willis, S., & Tian, A. W. (2018). Empowering leadership: A meta-analytic examination of incremental contribution, mediation, and moderation. <i>Journal of Organizational Behavior, 39</i>(3), 306–325.',
+    q:'Empowering leadership meta-analytic examination of incremental contribution mediation moderation'},
+  cheong:{short:'Cheong et al. (2016)', kind:'Feldstudie', doi:'10.1016/j.leaqua.2016.01.006',
+    apa:'Cheong, M., Spain, S. M., Yammarino, F. J., & Yun, S. (2016). Two faces of empowering leadership: Enabling and burdening. <i>The Leadership Quarterly, 27</i>(4), 602–616.',
+    q:'Two faces of empowering leadership enabling and burdening'},
+  lorinkova:{short:'Lorinkova et al. (2013)', kind:'Experimentelle Längsschnittstudie', doi:'10.5465/amj.2011.0132',
+    apa:'Lorinkova, N. M., Pearsall, M. J., & Sims, H. P., Jr. (2013). Examining the differential longitudinal performance of directive versus empowering leadership in teams. <i>Academy of Management Journal, 56</i>(2), 573–596.',
+    q:'differential longitudinal performance of directive versus empowering leadership in teams'},
+  akinola:{short:'Akinola et al. (2018)', kind:'Experimente und Befragungen (fünf Studien)', doi:'10.5465/amj.2016.0662',
+    oa:'https://ashleyemartin.com/files/2021/11/Akinola-Martin-Phillips-2018-Delegation-AMJ.pdf',
+    apa:'Akinola, M., Martin, A. E., & Phillips, K. W. (2018). To delegate or not to delegate: Gender differences in affective associations and behavioral responses to delegation. <i>Academy of Management Journal, 61</i>(4), 1467–1491.',
+    q:'To delegate or not to delegate gender differences affective associations'},
+  locke:{short:'Locke & Latham (2002)', kind:'Übersicht über Forschung zur Zielsetzung', doi:'10.1037/0003-066X.57.9.705',
+    apa:'Locke, E. A., & Latham, G. P. (2002). Building a practically useful theory of goal setting and task motivation: A 35-year odyssey. <i>American Psychologist, 57</i>(9), 705–717.',
+    q:'Building a practically useful theory of goal setting and task motivation'},
+  mayer:{short:'Mayer et al. (1995)', kind:'Konzeptioneller Artikel', doi:'10.5465/amr.1995.9508080335',
+    apa:'Mayer, R. C., Davis, J. H., & Schoorman, F. D. (1995). An integrative model of organizational trust. <i>Academy of Management Review, 20</i>(3), 709–734.',
+    q:'An integrative model of organizational trust'},
+  edmondson:{short:'Edmondson (1999)', kind:'Feldstudie mit 51 Teams', doi:'10.2307/2666999',
+    apa:'Edmondson, A. (1999). Psychological safety and learning behavior in work teams. <i>Administrative Science Quarterly, 44</i>(2), 350–383.',
+    q:'Psychological safety and learning behavior in work teams'},
+  schreyogg:{short:'Schreyögg & Geiger (2016)', kind:'Lehrbuch',
+    apa:'Schreyögg, G., & Geiger, D. (2016). <i>Organisation: Grundlagen moderner Organisationsgestaltung. Mit Fallstudien</i> (6. Aufl.). Springer Gabler. (7. Aufl. 2024 erschienen)',
+    q:'Schreyögg Geiger Organisation Grundlagen moderner Organisationsgestaltung'},
+  fleenor:{short:'Fleenor et al. (2010)', kind:'Literaturübersicht', doi:'10.1016/j.leaqua.2010.10.006',
+    apa:'Fleenor, J. W., Smither, J. W., Atwater, L. E., Braddy, P. W., & Sturm, R. E. (2010). Self–other rating agreement in leadership: A review. <i>The Leadership Quarterly, 21</i>(6), 1005–1034.',
+    q:'Self-other rating agreement in leadership a review'},
+  woerkom:{short:'van Woerkom & Meyers (2015)', kind:'Befragungsstudie', doi:'10.1002/hrm.21623',
+    apa:'van Woerkom, M., & Meyers, M. C. (2015). My strengths count! Effects of a strengths-based psychological climate on positive affect and job performance. <i>Human Resource Management, 54</i>(1), 81–103.',
+    q:'My strengths count strengths-based psychological climate positive affect job performance'}
+};
+function srcLinks(k){
+  const s = SRC[k], L = [];
+  const doi = s.doiUrl || (s.doi ? 'https://doi.org/'+s.doi : null);
+  if(doi) L.push(`<a href="${doi}" target="_blank" rel="noopener">DOI</a>`);
+  L.push(`<a href="https://fhnw.swisscovery.slsp.ch/discovery/search?vid=41SLSP_FNW:VU1&lang=de&query=any,contains,${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Swisscovery</a>`);
+  if(s.oa) L.push(`<a href="${s.oa}" target="_blank" rel="noopener">frei zugänglich</a>`);
+  else L.push(`<a href="https://scholar.google.com/scholar?q=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Google Scholar</a>`);
+  return L.join(' · ');
+}
+function renderSources(){
+  const ol = document.getElementById('srcList'); ol.innerHTML='';
+  Object.keys(SRC).sort((a,b)=>SRC[a].apa.localeCompare(SRC[b].apa,'de')).forEach(k=>{
+    const li = document.createElement('li'); li.id='src-'+k;
+    li.innerHTML = `${SRC[k].apa} <span class="kind">(${SRC[k].kind})</span><span class="links">${srcLinks(k)} · <button type="button" class="srcbtn" data-src="${k}" style="font-size:13px">Zusammenfassung</button></span>`;
+    ol.append(li);
+  });
+}
+
+// ---------- Erklärungen ----------
+const BASIS = {Studie:'Studie', Konzept:'Konzept', Designentscheid:'Designentscheid', Variante:'Variante'};
+const INFO = {
+  stufe:{t:'Delegationsstufe', what:'Wie viel an die Person übertragen wird, von Stufe 1 «Ausführen» bis Stufe 5 «volle Verantwortung».', how:'Das Ergebnis des Checks ist immer eine Stufe. Gesucht ist die passende Stufe, nicht die höchste.',
+    basis:[{type:'Konzept', note:'Die Stufen verdichten das Kontinuum von sieben Führungsverhalten.', refs:['tannenbaum']},{type:'Designentscheid', note:'Die Verdichtung auf fünf Stufen hat die Lerngruppe festgelegt.'}]},
+  aufgabe:{t:'Aufgabenprofil', what:'Merkmale der Aufgabe selbst, unabhängig davon, wer sie übernimmt.', how:'Daraus ergibt sich, wie weit die Aufgabe höchstens delegiert werden kann (Obergrenze) und ob eine Mindeststufe gilt (Untergrenze).',
+    basis:[{type:'Konzept', note:'Angelehnt an die Situationsmerkmale im Entscheidungsmodell von Vroom.', refs:['vroom']},{type:'Konzept', note:'Mayer et al. beschreiben die Übertragung von Verantwortung als Risiko, das eingegangen wird, wenn das Vertrauen das wahrgenommene Risiko übersteigt. Unser Modell vergleicht entsprechend die Delegationsreife mit dem Aufgabenprofil.', refs:['mayer']}]},
+  folgen:{t:'Folgen eines Fehlers', what:'Wie schwer wiegt es, wenn bei dieser Aufgabe etwas schiefgeht? Als hoch gelten Folgen für Sicherheit, Recht, Finanzen oder den Ruf der Organisation.', how:'Je höher die Folgen, desto tiefer die Obergrenze.',
+    basis:[{type:'Designentscheid', note:'Die Zahlen der Tabelle sind eine Setzung der Lerngruppe und werden in den Interviews geprüft. Angelehnt an Vroom.', refs:['vroom']}]},
+  korr:{t:'Korrigierbarkeit', what:'Lässt sich ein Fehler mit vertretbarem Aufwand rückgängig machen? Eine falsche Gutschrift ist schwer korrigierbar, ein fehlerhafter Entwurf leicht.', how:'Schwer korrigierbare Aufgaben senken die Obergrenze um eine Stufe.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, angelehnt an Vroom.', refs:['vroom']}]},
+  neu:{t:'Neu für die Organisation', what:'Gibt es mit der Aufgabe noch keine Erfahrung, fehlen Vorbilder und Kriterien, an denen sich die Person orientieren kann.', how:'Die Obergrenze sinkt um eine Stufe. Ob die Aufgabe für die Person neu ist, gehört dagegen zur Kompetenz der Person.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, in den Interviews zu prüfen.'}]},
+  rot:{t:'Rote Linie', what:'Manche Verantwortung kann nicht übertragen werden, etwa gesetzliche Aufsichts- oder Unterschriftspflichten.', how:'Dann behält die Führungskraft die Freigabe: höchstens Stufe 3.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe. Grundlage ist der Grundsatz, dass Aufgabe, Befugnis und Verantwortung zusammenpassen müssen.', refs:['schreyogg']}]},
+  wissen:{t:'Wissen bei der Person', what:'Weiss die Person mehr über die Sache als die Führungskraft, wäre ein Entscheid ohne sie schlechter informiert.', how:'Die Person wird deshalb mindestens einbezogen: Untergrenze Stufe 2.',
+    basis:[{type:'Konzept', note:'Im Entscheidungsmodell von Vroom scheiden Entscheide ohne Einbezug aus, wenn der Führungskraft Informationen fehlen.', refs:['vroom']}]},
+  reife:{t:'Delegationsreife', what:'Wie gut die Voraussetzungen für Delegation in genau dieser Konstellation erfüllt sind: bei der Person, bei der Führungskraft, in der Beziehung und in der Organisation.', how:'Jeder Teilaspekt wird einem von drei Bändern zugeordnet. Die kurzen Beschreibungen unter den Knöpfen helfen bei der Wahl.',
+    basis:[{type:'Studie', note:'Studien zeigen, dass Kompetenz, Vertrauen und die Beziehung mit dem Ausmass an Delegation zusammenhängen.', refs:['yuklfu']}]},
+  engpass:{t:'Engpassprinzip', what:'Die schwächste Voraussetzung bestimmt, wie weit delegiert werden kann, so wie die schwächste Stelle einer Kette über ihre Belastbarkeit entscheidet.', how:'Der tiefste Teilaspekt begrenzt die Stufe und wird als «Engpass» markiert.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe. Studien zeigen, dass Kompetenz und Beziehungsqualität jeweils eigenständig mit Delegation zusammenhängen. Ob der schwächste Faktor begrenzt oder ob sich Faktoren ausgleichen, haben sie nicht geprüft.', refs:['yuklfu']}]},
+  komp:{t:'Kompetenz der Person', what:'Kann die Person die Aufgabe fachlich? Gemeint ist die Fähigkeit, nicht die Befugnis.', how:'Führungskräfte delegieren mehr an Personen, die sie für kompetent halten.',
+    basis:[{type:'Studie', note:'Zusammenhang zwischen wahrgenommener Kompetenz und Delegation.', refs:['yuklfu']},{type:'Designentscheid', note:'Die Beschreibungen der Bänder sind vorläufig.'}]},
+  mot:{t:'Motivation', what:'Will die Person Verantwortung übernehmen und für Ergebnisse einstehen?', how:'Mehr Spielraum wirkt im Durchschnitt positiv, kann aber belasten, wenn die Person ihn nicht will oder überlastet ist.',
+    basis:[{type:'Studie', note:'Metaanalyse zu positiven Effekten und Studie zu Belastungseffekten.', refs:['lee','cheong']}]},
+  bereit:{t:'Bereitschaft abzugeben', what:'Kann die Führungskraft loslassen? Wer Zwischenergebnisse ständig prüft, delegiert faktisch weniger als vereinbart.', how:'Diese Dimension macht sichtbar, dass auch die Führungskraft selbst der Engpass sein kann.',
+    basis:[{type:'Studie', note:'Führungskräfte erleben Delegation unterschiedlich, was beeinflusst, wie viel sie abgeben.', refs:['akinola']},{type:'Designentscheid', note:'Die Beschreibungen der Bänder sind eine Setzung der Lerngruppe.'}]},
+  steuer:{t:'Steuerung', what:'Führt die Führungskraft über Ziele und vereinbarte Grenzen statt über einzelne Arbeitsschritte?', how:'Höhere Stufen setzen voraus, dass Ziel, Grenzen und Rückmeldung klar vereinbart sind.',
+    basis:[{type:'Studie', note:'Klare Ziele und Rückmeldung verbessern die Leistung.', refs:['locke']}]},
+  vertr:{t:'Vertrauen', what:'Traut die Führungskraft der Person zu, fähig, wohlwollend und integer im gemeinsamen Interesse zu handeln?', how:'Ohne Vertrauen wird kaum delegiert, auch bei hoher Kompetenz.',
+    basis:[{type:'Konzept', note:'Vertrauen aus Fähigkeit, Wohlwollen und Integrität.', refs:['mayer']},{type:'Studie', note:'Beziehungsqualität hängt mit Delegation zusammen.', refs:['yuklfu']}]},
+  org:{t:'Klarheit und Kultur', what:'Ist geregelt, wer bei dieser Aufgabe entscheiden darf, und wird mit Fehlern konstruktiv umgegangen?', how:'Ohne geklärte Befugnisse kann auch eine fähige Person nicht wirklich entscheiden. Diesen Engpass kann die Führungskraft oft nicht allein beheben.',
+    basis:[{type:'Studie', note:'Teams, in denen man Fehler ohne Angst ansprechen kann, lernen mehr.', refs:['edmondson']},{type:'Konzept', note:'Aufgabe, Befugnis und Verantwortung sollen zusammenpassen.', refs:['schreyogg']}]},
+  staerken:{t:'Einsatz von Stärken', what:'Passt die Aufgabe zu dem, was die Person besonders gut kann und gerne tut?', how:'In dieser Variante kann auch der Einsatz von Stärken zum Engpass werden.',
+    basis:[{type:'Studie', note:'Ein Klima, das den Einsatz von Stärken fördert, hängt mit besserer Leistung zusammen.', refs:['woerkom']},{type:'Variante', note:'Ob Stärken eine eigene Dimension werden, entscheidet die Gruppe. Die Beschreibungen der Bänder sind ein Vorschlag.'}]},
+  bewaehrt:{t:'Bandregel', what:'Zwei Bänder umfassen je zwei Stufen. Zuerst gilt die tiefere; die höhere erst, wenn sich die tiefere bewährt hat.', how:'So wird nie eine Stufe übersprungen.',
+    basis:[{type:'Designentscheid', note:'Die Regel ist eine Setzung der Lerngruppe und nicht empirisch geprüft.'},{type:'Studie', note:'In einem Laborexperiment kostete mehr Autonomie anfangs Leistung und zahlte sich später aus. Die Autoren warnen aber davor, zu lange eng zu führen.', refs:['lorinkova']}]},
+  kap:{t:'Kapazität der Führungskraft', what:'Der Wechsel auf eine höhere Stufe braucht anfangs Begleitung und damit Zeit.', how:'Kapazität begrenzt nicht die Stufe, sondern den Zeitpunkt der Erhöhung.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, gestützt auf den Befund, dass mehr Autonomie anfangs Leistung kostet und sich erst über die Zeit auszahlt.', refs:['lorinkova']}]},
+  vStaerken:{t:'Variante Stärken', what:'Fügt den Einsatz von Stärken als zusätzlichen Teilaspekt hinzu.', how:'Zeigt, ob sich Ergebnisse ändern, wenn Stärken eine eigene Dimension werden.',
+    basis:[{type:'Variante', note:'Offener Entscheid der Gruppe.', refs:['woerkom']}]},
+  vAusgleich:{t:'Variante Ausgleich durch Vertrauen', what:'Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', how:'Im Modell V0.2 gilt das nicht; dort begrenzt immer der schwächste Teilaspekt. Die Variante zeigt, was eine Ausnahme bewirken würde.',
+    basis:[{type:'Variante', note:'Offener Entscheid der Gruppe, eine gute Frage für die Interviews.'}]},
+  grenzen:{t:'Grenzen in der Treppe', what:'Die gestrichelte Linie zeigt, wie weit die Aufgabe es erlaubt, die orange Linie, wie weit die Voraussetzungen tragen. Es gilt die tiefere. Die gepunktete Linie ist die Untergrenze.', how:'Orange hinterlegte Stufen wären von der Aufgabe her möglich, scheitern aber an den Voraussetzungen.',
+    basis:[{type:'Designentscheid', note:'Darstellung der Entscheidungsregel des Modells.'}]},
+  instr:{t:'Instrumente', what:'Mit jeder Stufe kommt ein Instrument dazu, das festhält, was übertragen wird. Für die vorgeschlagene Stufe sind die nötigen Instrumente blau umrandet.', how:'Ein Klick auf ein Instrument zeigt, was es regelt, eine Vorlage und ein Beispiel. [Platzhalter] passen Sie an Ihre Organisation an.', basis:[{type:'Konzept', note:'Aufgabe, Befugnis und Verantwortung sollen zusammenpassen.', refs:['schreyogg']},{type:'Designentscheid', note:'Die Zuordnung der Instrumente zu den Stufen hat die Lerngruppe festgelegt.'}]},
+  pfad:{t:'Entwicklungspfad', what:'Was sich am Engpass ändern muss, damit die nächste Stufe möglich wird.', how:'Erhöht wird immer nur um eine Stufe. Die Massnahmen sind eine Ideensammlung, keine abschliessende Liste.',
+    basis:[{type:'Designentscheid', note:'Das Erhöhen um je eine Stufe ist eine Setzung der Lerngruppe.'},{type:'Studie', note:'Mehr Autonomie hat Anlaufkosten. Wer zu lange auf tiefer Stufe bleibt, verhindert aber möglicherweise die Entwicklung, die eine höhere Stufe erst möglich macht. Deshalb gibt es feste Termine zur Neueinschätzung.', refs:['lorinkova']}]}
+};
+function infoHTML(k){
+  const d = INFO[k];
+  const b = d.basis.map(x=>`<p><span class="chiplabel ${x.type}">${BASIS[x.type]}</span>${x.note}${x.refs?`<span class="refs">${x.refs.map(r=>srcBtn(r)).join('')}</span>`:''}</p>`).join('');
+  return `<h3>${d.t}</h3><p>${d.what}</p><p>${d.how}</p><div class="basis">${b}</div>`;
+}
+const pendingBox = {};
+let infoSeq = 0;
+function attachInfo(host, key, afterEl, beforeNode){
+  if(!INFO[key]) return;
+  const id = 'info-'+key+'-'+(++infoSeq);
+  const btn = document.createElement('button');
+  btn.type='button'; btn.className='ibtn'; btn.textContent='i';
+  btn.setAttribute('aria-label','Erklärung: '+INFO[key].t);
+  btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls',id);
+  const box = document.createElement('div'); box.className='infobox'; box.id=id; box.innerHTML=infoHTML(key);
+  btn.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); const open=!box.classList.contains('open'); box.classList.toggle('open',open); btn.setAttribute('aria-expanded',String(open)); });
+  if(beforeNode) host.insertBefore(btn, beforeNode); else host.append(btn);
+  infoRegistry[key] = {btn, box};
+  if(afterEl) afterEl.after(box); else pendingBox[key]=box;
+}
+function placeBox(key, afterEl){ if(pendingBox[key]){ afterEl.after(pendingBox[key]); delete pendingBox[key]; } }
+function setupStaticInfo(){
+  const h = id=>document.getElementById(id);
+  attachInfo(h('h-aufgabe'),'aufgabe',h('h-aufgabe'));
+  const qF = h('folgen').closest('.q'); attachInfo(qF.querySelector('.lbl'),'folgen',qF, qF.querySelector('.lbl small'));
+  const qK = h('korr').closest('.q'); attachInfo(qK.querySelector('.lbl'),'korr',qK);
+  ['neu','rot','wissen','bewaehrt','kap','vStaerken','vAusgleich'].forEach(k=>{
+    const lab = h(k).closest('label'); const span = lab.querySelector('span');
+    attachInfo(span, k, lab, span.querySelector('small'));
+  });
+  attachInfo(h('h-reife'),'reife',h('h-reife'));
+  attachInfo(h('h-engpass'),'engpass',h('h-engpass'));
+  attachInfo(h('h-pfad'),'pfad',h('h-pfad'));
+  attachInfo(h('h-instr'),'instr',h('h-instr'));
+  const verdict = document.querySelector('.verdict'); attachInfo(verdict,'stufe',h('vMeta'));
+  const legend = document.querySelector('.legend'); attachInfo(legend,'grenzen',legend);
+  const sw = h('showAll');
+  try{ sw.checked = localStorage.getItem(KEY+':showAll')==='1'; }catch(e){}
+  document.body.classList.toggle('show-all', sw.checked);
+  sw.addEventListener('change',()=>{ document.body.classList.toggle('show-all', sw.checked); try{ localStorage.setItem(KEY+':showAll', sw.checked?'1':'0'); }catch(e){} });
+}
+
+// ---------- Instrumente ----------
+SRC.jackson = {short:'Jackson & Schuler (1985)', kind:'Metaanalyse', doi:'10.1016/0749-5978(85)90020-2',
+  oa:'https://www.smlr.rutgers.edu/sites/default/files/Documents/Faculty-Staff-Docs/AMetaAnalysisandConceptualCritique.pdf',
+  apa:'Jackson, S. E., & Schuler, R. S. (1985). A meta-analysis and conceptual critique of research on role ambiguity and role conflict in work settings. <i>Organizational Behavior and Human Decision Processes, 36</i>(1), 16–78.',
+  q:'meta-analysis and conceptual critique of research on role ambiguity and role conflict'};
+// 2 = nötig, 1 = sinnvoll, 0 = nicht nötig (Stufe 1 bis 5)
+const INSTR = {
+  akv:{name:'AKV-Prüfraster', need:[2,2,2,2,2], basis:'Konzept', refs:['schreyogg'],
+    what:'Prüft, ob Aufgabe, Kompetenz (hier: Befugnis) und Verantwortung zusammenpassen. Wer Verantwortung trägt, braucht die passende Befugnis.',
+    fields:['Aufgabe: Was genau ist zu tun?','Kompetenz: Was darf die Person dafür entscheiden?','Verantwortung: Wofür steht die Person ein?'],
+    example:'Aufgabe: Standardreklamationen bearbeiten. Kompetenz: Gutschriften bis CHF [Betrag] gewähren. Verantwortung: korrekte und fristgerechte Erledigung.'},
+  aufgabe:{name:'Aufgabenbeschreibung', need:[2,2,2,2,2], basis:'Praxisinstrument',
+    what:'Hält fest, was zu tun ist und woran ein gutes Ergebnis erkannt wird.',
+    fields:['Ziel bzw. erwartetes Ergebnis','Termin','Qualitätskriterien','Hilfsmittel und Ansprechperson','Ab Stufe 2: Kriterien, nach denen entschieden wird'],
+    example:'Ergebnis: Reklamation beantwortet und im System erfasst. Termin: innert [Anzahl] Arbeitstagen. Qualität: sachliche Antwort, Lösung gemäss Kulanzrichtlinie. Ab Stufe 2: Vorschlag mit zwei Optionen und einer Empfehlung.'},
+  check:{name:'Checkliste', need:[2,1,0,0,0], basis:'Praxisinstrument',
+    what:'Führt Schritt für Schritt durch eine wiederkehrende Aufgabe und sichert, dass nichts vergessen geht. Vor allem beim Einstieg auf Stufe 1 hilfreich.',
+    fields:['Arbeitsschritte in der richtigen Reihenfolge','Prüfpunkte vor dem Abschluss','Wann eine Rückfrage nötig ist'],
+    example:'1. Kundendaten prüfen. 2. Kaufbeleg prüfen. 3. Standardlösung wählen. 4. Antwort mit Vorlage versenden. Rückfrage bei: Betrag über CHF [Betrag] oder Androhung rechtlicher Schritte.'},
+  komp:{name:'Kompetenzbeschreibung', need:[0,0,2,2,2], basis:'Praxisinstrument',
+    what:'Legt fest, was die Person entscheiden darf und wo die Grenzen liegen. Ab Stufe 3 unverzichtbar, weil die Person dann selbst entscheidet.',
+    fields:['Entscheidungsbereich: Was darf die Person selbst entscheiden?','Grenzen, z. B. Beträge, Ausnahmen, Kundengruppen','Was eine Freigabe braucht und durch wen','Wer informiert werden muss'],
+    example:'Darf: Gutschriften und Ersatzlieferungen bis CHF [Betrag]. Freigabe durch die Teamleiterin: über CHF [Betrag] und bei Grosskunden. Nicht erlaubt: Abweichungen von der Kulanzrichtlinie.'},
+  verantw:{name:'Verantwortungsbeschreibung', need:[0,0,0,2,2], basis:'Praxisinstrument',
+    what:'Hält fest, wofür die Person einsteht: auf Stufe 4 für die Umsetzung, auf Stufe 5 auch für das Ergebnis. Sie unterscheidet Stufe 4 von Stufe 5, was die RACI-Matrix nicht kann.',
+    fields:['Verantwortung für die Umsetzung','Ab Stufe 5: Verantwortung für das Ergebnis','Woran das Ergebnis gemessen wird','Form und Rhythmus der Rückmeldung'],
+    example:'Stufe 4: verantwortlich für eine fristgerechte und richtlinienkonforme Erledigung. Stufe 5: zusätzlich für die Kundenzufriedenheit im Reklamationsprozess, gemessen an [Kennzahl], Review [jedes Quartal].'},
+  raci:{name:'RACI-Matrix', need:[1,1,2,2,2], basis:'Praxisinstrument',
+    what:'Klärt bei einer Entscheidung, wer ausführt (R), wer verantwortet (A), wer beigezogen (C) und wer informiert (I) wird. Besonders nötig, sobald mehrere Personen beteiligt sind.',
+    fields:['Zeilen: die einzelnen Entscheidungen','Spalten: die beteiligten Personen oder Stellen','Pro Zeile genau ein A'],
+    table:[['Entscheidung','Mitarbeiter','Teamleiterin','Finanzen','Verkauf'],['Standardgutschrift bis CHF [Betrag]','R + A','I','–','–'],['Gutschrift über CHF [Betrag]','R','A','C','I']],
+    example:'Das Beispiel entspricht Stufe 4 für Standardfälle und Stufe 3 für grosse Beträge.'},
+  rolle:{name:'Stellen- oder Rollenbeschreibung', need:[0,0,0,1,2], basis:'Praxisinstrument',
+    what:'Bündelt dauerhaft delegierte Aufgaben mit ihren Befugnissen und Verantwortungen. Erst sinnvoll, wenn sich eine Stufe bewährt hat und die Delegation auf Dauer angelegt ist.',
+    fields:['Zweck der Rolle','Aufgaben','Befugnisse','Verantwortung','Schnittstellen zu anderen Stellen'],
+    example:'Rolle «Reklamationsverantwortlicher»: bearbeitet alle Standardreklamationen, entscheidet bis CHF [Betrag], verantwortet die Reklamationsstatistik, Schnittstellen zu Verkauf und Finanzen.'}
+};
+const INSTR_ORDER = ['akv','aufgabe','check','komp','verantw','raci','rolle'];
+let selInstr = null;
+function needLabel(n){ return n===2 ? 'nötig' : n===1 ? 'sinnvoll' : 'nicht nötig'; }
+function instrLinks(stufe){
+  return INSTR_ORDER.filter(k=>INSTR[k].need[stufe-1]===2).map(k=>`<button type="button" class="instr-link" data-instr="${k}">${INSTR[k].name}</button>`).join(', ');
+}
+function instrCard(k){
+  const d = INSTR[k];
+  const stufen = d.need.map((n,i)=>`<span class="st n${n}" title="Stufe ${i+1}: ${needLabel(n)}">${i+1}</span>`).join('');
+  let table = '';
+  if(d.table){
+    table = '<div class="tblwrap"><table class="mini"><thead><tr>'+d.table[0].map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+
+      d.table.slice(1).map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+  }
+  const basis = d.basis==='Konzept'
+    ? `<p><span class="chiplabel Konzept">Konzept</span>Grundsatz der Organisationslehre.<span class="refs">${d.refs.map(r=>srcBtn(r)).join('')}</span></p>`
+    : `<p><span class="chiplabel Praxisinstrument">Praxisinstrument</span>Die Wirkung des Instruments selbst ist nicht untersucht. Gut belegt ist das Problem, das es lösen soll: Unklare Rollen hängen deutlich mit tieferer Zufriedenheit, tieferem Commitment und mehr Anspannung zusammen, mit der Leistung nur schwach. Schriftliche Regeln und Rückmeldung gehen mit klareren Rollen einher.<span class="refs">${srcBtn('jackson')}</span></p>`;
+  return `<h3>${d.name}</h3><p>${d.what}</p>
+    <p class="stufenrow">Stufe: ${stufen} <span class="legendmini"><span class="st n2">●</span> nötig <span class="st n1">○</span> sinnvoll</span></p>
+    <p class="sub">Vorlage</p><ul>${d.fields.map(f=>`<li>${f}</li>`).join('')}</ul>
+    <p class="sub">Beispiel Kundenreklamationen</p>${table}<p>${d.example}</p>
+    <div class="basis">${basis}</div>`;
+}
+function renderInstruments(){
+  const bar = document.getElementById('instrBar'); if(!bar) return;
+  bar.innerHTML='';
+  document.getElementById('instrFor').textContent = `Für Stufe ${currentRes} nötig: ${INSTR_ORDER.filter(k=>INSTR[k].need[currentRes-1]===2).map(k=>INSTR[k].name).join(', ')}.`;
+  INSTR_ORDER.forEach(k=>{
+    const n = INSTR[k].need[currentRes-1];
+    const b = document.createElement('button'); b.type='button'; b.className='ichip n'+n; b.dataset.instr=k;
+    b.setAttribute('aria-pressed', String(selInstr===k));
+    b.innerHTML = `${INSTR[k].name}<small>${needLabel(n)}</small>`;
+    b.addEventListener('click',()=>selectInstrument(selInstr===k?null:k,false));
+    bar.append(b);
+  });
+  const card = document.getElementById('instrCard');
+  if(selInstr){ card.hidden=false; card.innerHTML = instrCard(selInstr); } else { card.hidden=true; card.innerHTML=''; }
+}
+function selectInstrument(k, scroll){
+  selInstr = k; renderInstruments();
+  if(scroll && k){ document.getElementById('instrPanel').scrollIntoView({behavior:'smooth', block:'start'}); }
+}
+document.addEventListener('click',e=>{
+  const l = e.target.closest('.instr-link'); if(!l) return;
+  e.preventDefault(); selectInstrument(l.dataset.instr, true);
+});
+
+// ---------- Zusammenfassungen der Quellen ----------
+// full = Zusammenfassung auf Basis des Volltexts; short = nur Abstract, Verlags- oder Sekundärangaben
+const SUM_DATE = '19.11.2026';
+const SUM = {
+  yuklfu:{status:'full', basisText:'frei zugängliche Fassung bei CORE (Seitenzahlen der Zeitschrift)', evid:'3 · Querschnittstudie mit Daten aus zwei Quellen',
+    glance:'Befragung von 87 Führungskräften und rund 390 ihrer Mitarbeitenden in 15 Organisationen, ergänzt durch Interviews und Fokusgruppen. Führungskräfte delegieren mehr an Mitarbeitende, die sie für kompetent halten, mit denen sie länger zusammenarbeiten, die selbst eine Führungsfunktion haben und mit denen sie eine gute Austauschbeziehung (LMX) pflegen. Die Beziehungsqualität war der stärkste einzelne Faktor.',
+    about:'Die Studie fragt, wovon es abhängt, wie stark eine Führungskraft an eine bestimmte Person delegiert oder sie konsultiert. Delegation heisst hier, dass Entscheidungsbefugnis an die Person übergeht; bei Konsultation holt die Führungskraft Ideen ein, entscheidet aber selbst (S. 219–220). Die Autoren wollten die Befunde von Leana (1986), die nur Vorgesetzte in der Schadenbearbeitung einer Versicherung untersucht hatte, mit einer breiteren Stichprobe prüfen (S. 220–221). Theoretische Grundlagen sind die Leader-Member-Exchange-Theorie, also die Qualität der Austauschbeziehung zwischen Führungskraft und Person, und das normative Entscheidungsmodell von Vroom und Yetton (S. 220).',
+    method:'Zwei Stichproben: 28 Führungskräfte und 117 Mitarbeitende aus 12 Organisationen, vor allem öffentliche Verwaltung, Kleinunternehmen, Banken und Versicherungen; dazu 59 Führungskräfte und 279 Mitarbeitende aus zwei Industrieunternehmen und einer Gesundheitsorganisation (S. 224). Die Mitarbeitenden schätzten ein, wie stark ihre Führungskraft delegiert und konsultiert und wie gut die Beziehung ist. Die Führungskräfte stuften Kompetenz und Zielübereinstimmung jeder Person auf einer Skala ein. Die Daten stammen also aus zwei Quellen (S. 224–225). Zusätzlich wurden die 28 Führungskräfte der ersten Stichprobe interviewt; in der zweiten Stichprobe gab es Fokusgruppen und einen Kurzfragebogen, den insgesamt 106 Führungskräfte ausfüllten (S. 225).',
+    findings:[
+      ["Wovon Delegation abhängt", "Führungskräfte delegieren mehr an Personen, die sie für kompetent halten, die ihre Ziele teilen, mit denen sie schon länger zusammenarbeiten, die selbst führen und zu denen sie eine gute Beziehung haben. Alter, Ausbildung und Geschlecht spielen keine Rolle.", "Die Korrelationen über rund 390 Paare aus Führungskraft und Person: Kompetenz r = .29, Zielübereinstimmung r = .29, Dauer der Zusammenarbeit r = .19, Führungsfunktion der Person r = .27 und Qualität der Austauschbeziehung (LMX) r = .46. Wichtig ist, wie gemessen wurde: Die Führungskraft ordnete alle ihre Mitarbeitenden auf einer achtstufigen Skala ein, einmal nach Fachwissen (Erfahrung, Ausbildung und Können für die Arbeit) und einmal danach, wie stark die Person dieselben Aufgabenziele verfolgt und sich auch ohne Aufsicht dafür einsetzt. Die Delegation dagegen beschrieben die Mitarbeitenden. Weil die Angaben aus zwei Quellen stammen, sind diese Zusammenhänge nicht bloss die Folge davon, dass dieselbe Person beide Fragen beantwortet hat. Für LMX gilt das nicht: Beziehung und Delegation beschrieben beide die Mitarbeitenden, was diesen Zusammenhang etwas überschätzen kann. Mit dem Klären von Aufgaben und mit Kontrolle hing nur LMX zusammen, keines der anderen Merkmale.", "S. 224–227, Tabelle 1, Anhang 1"],
+      ["Was eigenständig wirkt", "Kompetenz, Dauer der Zusammenarbeit, Führungsfunktion und Beziehung wirken jeweils eigenständig. Zusammen erklären sie knapp ein Drittel der Unterschiede darin, wie viel an wen delegiert wird.", "In einer zweistufigen Regression prüften die Autoren zuerst Kompetenz, Zielübereinstimmung, Dauer und Führungsfunktion gemeinsam. Alle vier waren bedeutsam und erklärten zusammen 18 % der Unterschiede. Erst im zweiten Schritt kam LMX dazu, damit die Beziehung, die aus derselben Quelle stammt wie die Delegation, die übrigen Ergebnisse nicht verzerrt. Danach blieben Kompetenz (β = .14), Dauer (β = .11), Führungsfunktion (β = .25) und LMX (β = .39) bedeutsam; die erklärten Unterschiede stiegen auf 31 %. Die Zielübereinstimmung verlor ihre eigenständige Bedeutung. Die Autoren betonen, dass LMX nicht der einzige Faktor ist: Kompetenz hing nur schwach mit der Beziehung zusammen (r = .18) und wirkt daneben. Für unser Modell heisst das: Mehrere Faktoren wirken nebeneinander. Ob sie sich gegenseitig ausgleichen oder ob der schwächste begrenzt, wurde nicht geprüft.", "S. 226–230, Tabelle 2"],
+      ["Delegieren ist nicht dasselbe wie Konsultieren", "Für das Einholen von Meinungen zählt die Kompetenz nicht, für das Übertragen von Entscheidungen schon. Der Grund: Bei Delegation gibt die Führungskraft mehr Kontrolle ab.", "Ob eine Führungskraft eine Person konsultiert, hängt mit Zielübereinstimmung, Führungsfunktion und vor allem LMX zusammen (β = .62; zusammen 44 % erklärte Unterschiede), nicht aber mit Kompetenz oder Dauer der Zusammenarbeit. Die Autoren erklären das mit dem Risiko: Einen schwachen Vorschlag muss man nicht übernehmen, deshalb ist es wenig riskant, auch eine unerfahrene Person zu fragen. Wer dagegen die Verantwortung für einen wichtigen Entscheid überträgt, gibt die Kontrolle ab. Delegation und Konsultation verstehen die Autoren als zwei Formen, Mitarbeitende zu ermächtigen. Konsultation eigne sich, um Personen bei wichtigen Entscheiden einzubeziehen, die man ihnen normalerweise nicht übertragen würde. Die beiden Verhaltensweisen hängen recht stark zusammen (r = .55): Wer an Ermächtigung glaubt, nutzt beide häufiger. Das passt zu unserer Stufe 2 «Vorschlagen» als Einstieg, wenn die Kompetenz für eine höhere Stufe noch fehlt.", "S. 226–230"],
+      ["Neue Mitarbeitende erhalten weniger Spielraum", "Wer erst kurz mit der Führungskraft zusammenarbeitet, erhält weniger Entscheidungsbefugnis, wird aber gleich oft um seine Meinung gefragt.", "Die Dauer der Zusammenarbeit wurde in vier Gruppen erfasst, von bis zu sechs Monaten bis über drei Jahre. Sie hängt mit Delegation zusammen, mit Konsultation aber nicht. Die Autoren deuten das als Zurückhaltung, die Kontrolle über eine wichtige Aufgabe abzugeben, bevor die Führungskraft Gelegenheit hatte, Kompetenz und Verlässlichkeit der Person einzuschätzen. Leana (1986) hatte Ähnliches gefunden: Wer erst kurz im Job war, erhielt weniger delegiert. Für unser Modell ist das ein Hinweis, dass die Dauer der Zusammenarbeit in den Verhaltensankern zum Vertrauen bisher fehlt.", "S. 224, 229–230"],
+      ["Nicht alles und nicht an alle gleich", "Praktisch alle befragten Führungskräfte delegieren an verschiedene Personen Verschiedenes und behalten bestimmte Aufgaben grundsätzlich bei sich.", "In den Interviews und im Kurzfragebogen gaben alle Führungskräfte der ersten und 98 % der zweiten Stichprobe an, verschiedenen Personen unterschiedliche Verantwortlichkeiten zu übertragen. Ebenso hatten alle bzw. 90 % Aufgaben, die sie an niemanden abgeben. Typische Beispiele waren wichtige und heikle Entscheide wie Budget, Finanzkontrolle und die Beurteilung von Mitarbeitenden. Die Studie bestätigt damit Leanas Befund, dass umso weniger delegiert wird, je wichtiger der Entscheid ist. Delegation ist also keine allgemeine Haltung einer Führungskraft, sondern eine Entscheidung pro Aufgabe und Person. Genau auf dieser Ebene setzt unser Modell an.", "S. 228–229"],
+      ["Warum delegiert wird und warum nicht", "Hauptgründe für Delegation sind Entwicklung, rasche Problemlösung, bessere Entscheide und Engagement. Behalten werden vertrauliche, sehr wichtige und rollenzentrale Aufgaben. Die eigene Entlastung ist nur ein mittlerer Grund.", "106 Führungskräfte bewerteten 16 Gründe auf einer vierstufigen Skala; angegeben ist der Anteil, der einen Grund als «mittel» oder «sehr wichtig» einstufte. Für Delegation sprechen: Fähigkeiten und Selbstvertrauen entwickeln (97 %), Probleme rasch lösen lassen (91 %), Entscheide näher am Geschehen treffen (89 %), Engagement für die Aufgabe erhöhen (89 %) und die Arbeit interessanter machen (78 %). Gegen Delegation sprechen: vertrauliche Informationen (87 %), sehr wichtige Aufgaben (76 %), Aufgaben, die zum Kern der eigenen Rolle gehören (73 %), Aufgaben mit gut sichtbaren Fehlern (58 %) und Aufgaben, die man selbst besser kann (51 %). Weniger wichtig waren schwer zu erklärende (43 %) und schwer zu überwachende Aufgaben (39 %). Die eigene Entlastung nannten 68 %, unangenehme Aufgaben loswerden nur 23 %. Mehrere Gründe entsprechen unserem Aufgabenprofil: Wichtigkeit und Sichtbarkeit von Fehlern dem Merkmal «Folgen eines Fehlers», Vertraulichkeit und Rollenkern eher der roten Linie.", "S. 228–229, Tabelle 3"],
+      ["Der Entwicklungswiderspruch", "Entwicklung ist der meistgenannte Grund für Delegation. Bei der Wahl der Person zählen aber Verlässlichkeit und Fachwissen mehr als der Entwicklungsbedarf.", "Bei der Frage, wem eine Aufgabe übertragen wird, nannten die Führungskräfte: verlässlich und selbständig (95 %), mehr Fachwissen als andere (88 %), passend zu den übrigen Aufgaben der Person (85 %), Entwicklungsbedarf (76 %), Zeit (73 %), echtes Interesse (70 %), gemeinsame Ziele (66 %) und Belohnung (56 %). Der Entwicklungsbedarf wurde signifikant weniger wichtig eingestuft als Fachwissen und Verlässlichkeit. Die Autoren folgern, dass Führungskräfte eine wichtige Aufgabe lieber jemandem geben, der die nötige Expertise schon hat, als jemandem, der sie erst entwickeln muss. Für unser Modell stützt das den Entwicklungspfad: Ohne bewusste Planung bleibt Entwicklung ein Vorsatz.", "S. 229, Tabelle 4"]
+    ],
+    limits:'Querschnittsdaten: Ursache und Wirkung lassen sich nicht bestimmen; vermutlich wirken die Zusammenhänge in beide Richtungen, etwa wenn Delegation die Beziehung verbessert (S. 230). LMX und Delegation stammen beide von den Mitarbeitenden, was den Zusammenhang überschätzen kann; die Autoren haben LMX deshalb zuletzt in die Regression aufgenommen (S. 226). Gemessen wurde, wie viel delegiert wird, nicht, ob die Delegation gelingt. Die Stichprobe stammt aus den USA und ist nicht repräsentativ.',
+    rel:{
+      supports:'Dimensionen «Kompetenz der Person» und «Vertrauen» bzw. Beziehung: Beide hängen eigenständig mit Delegation zusammen. Aufgabenprofil: Führungskräfte behalten wichtige, vertrauliche und rollenzentrale Aufgaben, was eine tiefere Obergrenze bei hohen Folgen plausibel macht. Der Unterschied zwischen Delegieren und Konsultieren passt zu unserer Stufe 2: Einbezug ist auch bei mittlerer Kompetenz möglich, Entscheidungsbefugnis eher nicht.',
+      report:'Kap. 2.2 (Wovon Delegation abhängt), Kap. 4.4 (Begründung der Dimensionen). Teilfrage 1.',
+      may:'«Kompetenz und Beziehungsqualität hängen jeweils eigenständig mit dem Ausmass an Delegation zusammen» (Formulierung «hängt zusammen mit»).',
+      maynot:'Dass mehr Kompetenz zu mehr Delegation führt. Und: Die Studie stützt das Engpassprinzip nicht direkt. Sie zeigt, dass mehrere Faktoren nebeneinander wirken; ob der schwächste Faktor begrenzt oder ob sich Faktoren ausgleichen, wurde nicht geprüft. Das ist ein Argument, die Variante «Ausgleich durch Vertrauen» ernsthaft zu diskutieren.',
+      todo:'LMX misst die Qualität der Austauschbeziehung (gegenseitiges Vertrauen und Loyalität), nicht Vertrauen allein. Im Bericht deshalb von «Beziehungsqualität» sprechen. Zwei Faktoren fehlen in unserem Modell: die Dauer der Zusammenarbeit und gemeinsame Ziele. Prüfen, ob sie in die Verhaltensanker zu Vertrauen bzw. Motivation gehören. Der Entwicklungswiderspruch passt gut zum Entwicklungspfad und in die Diskussion.'}},
+
+  lorinkova:{status:'full', basisText:'Fassung auf einer Fakultätsseite der University of Colorado (Seitenzahlen der Zeitschrift)', evid:'2 · Experiment über die Zeit, im Labor',
+    glance:'Laborexperiment mit 60 Studierendenteams: Direktiv geführte Teams leisteten in der ersten Hälfte mehr. Ermächtigend geführte Teams verbesserten sich danach deutlich stärker, weil sie mehr lernten, sich besser abstimmten und ein gemeinsames Verständnis entwickelten. Am Schluss lagen beide Gruppen gleichauf. Die Autoren warnen davor, erst direktiv zu führen und später umzustellen.',
+    about:'Die Studie vergleicht zwei Führungsstile über die Zeit: ermächtigende Führung, also Macht teilen, Autonomie und Verantwortung geben und gemeinsam entscheiden, und direktive Führung, also klare Anweisungen geben, Rollen vorgeben und selbst entscheiden (S. 573). Grundlage ist ein Phasenmodell der Teamentwicklung: Teams müssen zuerst ihre Rollen klären und lernen, sich abzustimmen, bevor sie ihre volle Leistung erreichen (S. 576–577).',
+    method:'300 Studierende eines Managementkurses an einer US-Universität arbeiteten in 60 Fünferteams drei Stunden lang an einer komplexen Computersimulation, die ursprünglich für die Ausbildung von Offizieren der US Air Force entwickelt wurde (S. 580). Die Teams wurden zufällig einer der beiden Führungsbedingungen zugeteilt. Als Leitung wurde jeweils die Person gewählt, die sich im Vorfragebogen am wohlsten mit dem jeweiligen Stil fühlte; sie wurde 30 Minuten trainiert (S. 582–583). Gemessen wurde die Leistung in zehn Runden: Die Runden 1–5 gelten als Phase der Rollenklärung, die Runden 6–10 als Phase der Teamintegration (S. 582). Zusätzlich wurden Teamlernen, Abstimmung, empfundenes Empowerment und gemeinsame mentale Modelle erfasst (S. 583–584).',
+    findings:[
+      ["Ausgangspunkt", "Frühere Studien widersprachen sich: Mal schnitt ermächtigende, mal direktive Führung besser ab. Die Autoren vermuten, dass der Zeitpunkt der Messung den Unterschied macht.", "Ermächtigende Führung gilt als vorteilhaft für Einzelpersonen und für langjährige Topmanagement-Teams. Mehrere Studien fanden aber, dass direktive Führung gerade bei Einsatz- und Projektteams zu besserer Leistung führt. Die Autoren erklären diesen Widerspruch mit der Teamentwicklung: Neue Teams müssen in einer ersten Phase ihre Rollen klären und lernen, wer was weiss (Rollenbildung), bevor sie in einer zweiten Phase eingespielte Abläufe und ein gemeinsames Verständnis aufbauen (Teamintegration). Wer nur zu einem Zeitpunkt misst, sieht je nach Phase ein anderes Bild. Deshalb verglichen sie beide Stile direkt und über mehrere Messzeitpunkte.", "S. 573–577, 588"],
+      ["Anfangsvorteil der direktiven Führung", "In der ersten Hälfte waren direktiv geführte Teams klar besser. Ermächtigend geführte Teams lagen im Durchschnitt sogar im negativen Bereich.", "In den Runden 1–5 erreichten direktiv geführte Teams durchschnittlich 7,33 Punkte, ermächtigend geführte −3,52 Punkte; der Unterschied ist signifikant. Die direktive Leitung legt Aufgaben und Zuständigkeiten fest und koordiniert das Team selbst, sodass es sofort auf die Leistung fokussieren kann. Ermächtigend geführte Teams tauschen Rollen, erkunden gemeinsam die Aufgabe und lernen, wer welche Expertise hat. Dass die erste Phase tatsächlich vom Ausprobieren geprägt war, zeigt ein Indikator aus der Simulation: Ungeschützte und damit riskante Einsätze waren in den Runden 1–5 gut doppelt so häufig wie in den Runden 6–10 (2,40 gegenüber 1,07). Eine Kontrolle zeigte zudem, dass die Teammitglieder ihre Leitung wie beabsichtigt als direktiv bzw. ermächtigend wahrnahmen.", "S. 584–586, 588–589"],
+      ["Stärkere Verbesserung bei ermächtigender Führung", "Über die Zeit verbesserten sich ermächtigend geführte Teams deutlich stärker; direktiv geführte Teams stagnierten.", "Die Autoren werteten die Leistung über alle zehn Runden mit Wachstumsmodellen aus. Alle Teams wurden mit der Zeit besser, aber der Anstieg war bei ermächtigender Führung signifikant steiler. Abbildung 3 zeigt das typische Bild: tieferer Start, steilere Kurve. In der Diskussion fassen die Autoren zusammen, dass direktiv geführte Teams schneller gut wurden, ihre Leistung dann aber stagnierte, während ermächtigend geführte Teams dank ihres Lernens und ihrer besseren Abstimmung weiter zulegten.", "S. 586–588, Tabelle 2, Abbildung 3"],
+      ["Warum", "Der grössere Zuwachs lässt sich durch vier Mechanismen erklären: mehr Lernen, bessere Abstimmung, ein stärkeres Gefühl der Ermächtigung und ein gemeinsames Rollenverständnis.", "Die Autoren massen vier Prozesse. Teamlernen: wie gut das Team herausfand, welche Informationsquellen zuverlässig sind. Abstimmung: wie viele Einsätze koordiniert abliefen. Team-Empowerment: das gemeinsame Gefühl, kompetent zu sein und etwas bewirken zu können. Gemeinsame mentale Modelle: wie ähnlich die Mitglieder Rollen und Abläufe verstehen. Ermächtigende Führung hing mit allen vier zusammen, und alle vier hingen mit der Leistungssteigerung zusammen. Wurden Lernen und Abstimmung in das Modell aufgenommen, war der Unterschied zwischen den Führungsstilen nicht mehr signifikant. Die Wirkung der Führung läuft also über diese Prozesse und nicht direkt.", "S. 583–584, 586–589, Tabellen 3 und 4"],
+      ["Endleistung gleich, Verlauf verschieden", "Am Schluss lagen beide Gruppen gleichauf. Wie man ein Ergebnis beurteilt, hängt also stark davon ab, wann man misst.", "Die Endleistung unterschied sich zwischen den Gruppen nicht signifikant. Die Autoren betonen: Eine Messung nur am Ende hätte keinen Unterschied gezeigt, eine Messung in der Mitte hätte direktive Führung als deutlich überlegen ausgewiesen. Beide Momentaufnahmen hätten das eigentliche Geschehen verpasst, nämlich dass sich die Wirkung der Führung über die Zeit und über die Zusammenarbeit im Team entfaltet. Für die Beurteilung einer Delegation heisst das: Eine Einschätzung kurz nach einem Stufenwechsel kann täuschen.", "S. 586, 589, Tabelle 1"],
+      ["Keine Umstellung von direktiv auf ermächtigend", "Die Autoren warnen ausdrücklich davor, erst direktiv zu führen und später umzustellen. Wer zuerst eng führt, verhindert das Lernen, das mehr Autonomie erst möglich macht.", "Situative Führungsmodelle gehen davon aus, dass ein Team mit direktiver Leitung beginnt und mit wachsender Reife bereit wird für mehr Autonomie. Die Autoren stellen diese Kernannahme in Frage: Direktive Leitung schränkt gerade die Prozesse ein, aus denen Reife entsteht, also Lernen, Abstimmung und gemeinsames Verständnis. Zudem kritisieren sie, dass gängige Reifekonzepte nur auf Reife, Commitment und Können einzelner Personen schauen und die Prozesse im Team übersehen. Sie räumen ein, dass eine Kombination beider Stile Vorteile haben könnte, betonen aber, dass sich der Nutzen der Ermächtigung erst einstellt, wenn das Team die anfänglichen Leistungseinbussen in Kauf nimmt. Für unser Modell ist das ein ernstzunehmendes Gegenargument zur Regel, eher tief einzusteigen und nur schrittweise zu erhöhen.", "S. 589–590"],
+      ["Wann welcher Stil", "Direktiv bei kurzen Einsätzen und Notfällen, ermächtigend von Anfang an bei längerfristiger Zusammenarbeit. Echte Ermächtigung braucht psychologische Sicherheit.", "Für Teams mit kurzfristigen Einsätzen oder in Notfällen, etwa in Chirurgie, Polizei, Militär oder Flugbesatzungen, empfehlen die Autoren direktive Führung: Diese Teams müssen sofort leisten und können sich Anlaufverluste und Lernfehler nicht leisten. Für Teams mit längerem Zeithorizont, etwa Projekt- oder Softwareteams, oder für Teams in sich wandelnden Umfeldern empfehlen sie ermächtigende Führung von Anfang an und durchgehend. Wer so führt, soll Lernen und Informationsaustausch fördern, Ausprobieren unterstützen und psychologische Sicherheit schaffen; Fehler dürfen keine negativen Folgen haben. Wer Ermächtigung nur vorspielt, ohne wirklich Autorität abgeben zu wollen, wirkt vermutlich unglaubwürdig, und das Team entwickelt nie die nötige Sicherheit.", "S. 590"]
+    ],
+    limits:'Laborstudie mit Studierenden, kurzlebige und stark voneinander abhängige Teams, unerfahrene Leitungen ohne fachliche Autorität (S. 590–591). Untersucht wurden ganze Teams, nicht die Delegation einzelner Aufgaben an einzelne Personen. Wie lange die Verläufe weitergegangen wären, ist offen (S. 591). Verglichen wurden zwei gleichbleibende Stile; ein schrittweises Erhöhen der Autonomie wurde nicht geprüft.',
+    rel:{
+      supports:'Dass mehr Autonomie Anlaufkosten hat und sich der Nutzen erst über die Zeit zeigt. Das stützt den Hinweis, dass ein Stufenwechsel Begleitung und Zeit braucht (Kapazität), und den Hinweis zum Zeitdruck im Aufgabenprofil.',
+      report:'Kap. 2.3 (Wirkung, Grenzen und Entwicklung über die Zeit), Kap. 4.5 (Entwicklungspfad), Kap. 6 (Diskussion).',
+      may:'«In einem Laborexperiment kostete ermächtigende Führung zunächst Leistung, zahlte sich über die Zeit aber stärker aus» (mit Hinweis auf das Laborsetting).',
+      maynot:'Dass sich schrittweises Erhöhen der Delegation auszahlt. Das hat die Studie nicht geprüft, und die Autoren warnen vor der Lesart «erst eng führen, später loslassen».',
+      todo:'Korrekturbedarf: Im Modell V0.2 haben wir die Bandregel, die Regel «nur eine Stufe erhöhen» und die Massnahme «eine Stufe tiefer einsteigen» auf diese Studie gestützt. Das ist so nicht haltbar; diese Regeln sind Designentscheidungen. Die Studie liefert sogar ein Gegenargument: Wer zu lange auf tiefer Stufe bleibt, verhindert möglicherweise die Entwicklung, die eine höhere Stufe erst möglich macht. Das spricht für feste Termine zur Neueinschätzung und gehört in die Diskussion. Im Tool sind die Hinweise bereits angepasst.'}},
+
+  edmondson:{status:'full', basisText:'JSTOR-Fassung auf einer Kursseite des MIT (Seitenzahlen der Zeitschrift)', evid:'3 · Feldstudie, Querschnitt',
+    glance:'Feldstudie mit 51 Teams eines Büromöbelherstellers: Teams, in denen man ohne Angst Fehler ansprechen, Fragen stellen und um Hilfe bitten kann (psychologische Sicherheit), zeigen mehr Lernverhalten. Dieses Lernverhalten hängt mit besserer Leistung zusammen, beurteilt von Aussenstehenden. Coaching durch die Teamleitung und unterstützende Rahmenbedingungen hängen mit mehr psychologischer Sicherheit zusammen.',
+    about:'Edmondson führt das Konzept der psychologischen Sicherheit im Team ein: die gemeinsame Überzeugung, dass man im Team zwischenmenschliche Risiken eingehen kann, etwa einen Fehler zugeben oder eine Frage stellen, ohne blossgestellt, abgelehnt oder bestraft zu werden (S. 350, 354). Sie grenzt das Konzept vom Gruppenzusammenhalt ab, der Widerspruch sogar hemmen kann, und beschreibt es als mehr als Vertrauen: ein Klima aus Vertrauen und gegenseitigem Respekt (S. 354). Lernverhalten umfasst Feedback einholen, Informationen teilen, um Hilfe bitten, über Fehler sprechen und experimentieren (S. 351).',
+    method:'Mehrmethodische Feldstudie in einem Büromöbelhersteller mit rund 5000 Mitarbeitenden (S. 358). In Phase 1 beobachtete die Autorin acht Teams und führte 17 Interviews, um die Fragebogen zu entwickeln. In Phase 2 befragte sie 51 Teams (427 Personen, Rücklauf 86 %): Linien-, selbstgesteuerte, Produktentwicklungs- und Projektteams. Zusätzlich beurteilten 135 Aussenstehende Lernverhalten und Leistung der Teams, und ein zweiter Forscher führte 31 strukturierte Interviews zur Teamgestaltung (S. 359–362). In Phase 3 folgten vertiefte Fallstudien von sieben Teams mit besonders hohem oder tiefem Lernverhalten (S. 362).',
+    findings:[
+      ["Psychologische Sicherheit ist eine Teameigenschaft", "Psychologische Sicherheit ist ein gemeinsames Klima im Team, keine bloss individuelle Wahrnehmung.", "Edmondson definiert psychologische Sicherheit als gemeinsame Überzeugung, dass man im Team zwischenmenschliche Risiken eingehen kann, etwa Fehler zugeben, nachfragen oder um Hilfe bitten. Sie grenzt das Konzept vom Gruppenzusammenhalt ab, der Widerspruch sogar hemmen kann, und beschreibt es als Klima aus Vertrauen und gegenseitigem Respekt. Statistisch zeigte sich, dass die Antworten innerhalb eines Teams übereinstimmten und sich zwischen Teams deutlich unterschieden. Auch in der Auswertung auf Ebene der 427 Einzelpersonen erklärte die Zugehörigkeit zu einem bestimmten Team einen erheblichen Teil der Unterschiede.", "S. 350, 354, 364–365, 369, Tabellen 3 und 8"],
+      ["Lernen hängt mit Leistung zusammen", "Teams, die mehr Feedback einholen, Fehler besprechen und Neues ausprobieren, werden von Aussenstehenden als leistungsfähiger beurteilt.", "Das Lernverhalten schätzten die Teammitglieder selbst ein, die Leistung beurteilten Aussenstehende, etwa interne Kundinnen und Kunden. Die beiden Masse stammen also aus verschiedenen Quellen. Lernverhalten erklärte rund 26 % der Unterschiede in der beurteilten Leistung. Edmondson prüfte sieben alternative Erklärungen, darunter Rahmenbedingungen, Coaching durch die Teamleitung, psychologische Sicherheit und das Zutrauen in die eigene Leistungsfähigkeit. Keine erklärte die Leistung besser als das Lernverhalten, und Rahmenbedingungen und Coaching trugen nichts Zusätzliches bei.", "S. 365–366, Tabelle 4"],
+      ["Sicherheit hängt stark mit Lernen zusammen", "Psychologische Sicherheit ist der stärkste Erklärungsfaktor für Lernverhalten, stärker als Rahmenbedingungen, Coaching und Zutrauen.", "Psychologische Sicherheit allein erklärte 63 % der Unterschiede im selbst eingeschätzten und 35 % im von Aussenstehenden beurteilten Lernverhalten. Die Ergebnisse waren für beide Quellen sehr ähnlich, was sie robuster macht; die tieferen Werte bei den Aussenstehenden zeigen aber, dass der Zusammenhang bei reinen Selbsteinschätzungen etwas überschätzt wird. Rahmenbedingungen und Coaching erklärten jeweils weniger. Wurden alle Faktoren gleichzeitig ins Modell aufgenommen, blieb nur die psychologische Sicherheit bedeutsam.", "S. 366–367, Tabelle 5"],
+      ["Sicherheit wirkt über das Lernen", "Psychologische Sicherheit macht Teams nicht direkt leistungsfähiger, sondern ermöglicht das Lernen, das mit besserer Leistung einhergeht.", "Edmondson prüfte in drei Schritten, ob das Lernverhalten zwischen Sicherheit und Leistung vermittelt. Lernen hing mit Leistung zusammen und Sicherheit mit Lernen. Wurden Sicherheit und Lernen gemeinsam betrachtet, verlor die Sicherheit ihren eigenen Zusammenhang mit der Leistung, während das Lernen bedeutsam blieb. Für die Leistung wählte sie bewusst die Einschätzung von Aussenstehenden und für das Lernen jene der Mitglieder, um die Hürde für einen Zusammenhang höher zu legen. Praktisch heisst das: Ein gutes Klima allein genügt nicht, es muss in konkretes Verhalten münden, etwa Fehler besprechen und Rückmeldungen einholen.", "S. 367–368"],
+      ["Zutrauen allein genügt nicht", "Das Zutrauen in die eigene Leistungsfähigkeit erklärt Lernen deutlich schlechter als psychologische Sicherheit.", "Team-Efficacy, also die Überzeugung, als Team leistungsfähig zu sein, hing ebenfalls mit Lernverhalten zusammen, erklärte aber deutlich weniger: 23 % gegenüber 63 % beim selbst eingeschätzten Lernen. Berücksichtigt man zusätzlich die psychologische Sicherheit, verschwand der Zusammenhang beim selbst eingeschätzten Lernen; beim von Aussenstehenden beurteilten Lernen blieb ein kleiner Rest. Zudem hing Coaching durch die Leitung gar nicht mit dem Zutrauen zusammen, wohl aber mit der Sicherheit. Entscheidend für das Ansprechen von Fehlern und Problemen ist also die Gewissheit, dafür nicht blossgestellt oder bestraft zu werden.", "S. 366, 368, 376, Tabellen 5 und 7"],
+      ["Was psychologische Sicherheit fördert", "Coaching durch die Teamleitung und unterstützende Rahmenbedingungen hängen mit mehr psychologischer Sicherheit zusammen; Teamtyp und Dauer der Zugehörigkeit nicht.", "Auf Teamebene hingen unterstützende Rahmenbedingungen, etwa Zugang zu Information, Ressourcen und Anerkennung guter Arbeit, signifikant mit psychologischer Sicherheit zusammen; Coaching durch die Leitung, etwa verfügbar sein und Fortschritte besprechen, knapp nicht (p = .06). Auf Ebene der 427 Einzelpersonen waren beide deutlich bedeutsam. Ihr Einfluss auf das Lernen lief über die psychologische Sicherheit. Unterschiede zwischen den Teamtypen, also Linien-, selbstgesteuerten, Entwicklungs- und Projektteams, liessen sich durch Rahmenbedingungen und Coaching erklären; Teamtyp und Dauer der Teamzugehörigkeit selbst spielten keine Rolle. Das Klima lässt sich also durch Führung und Gestaltung beeinflussen.", "S. 368–369, Tabellen 6 und 8"],
+      ["Zwei Fälle", "Ein Team mit Sicherheit lernte trotz schlechter Rahmenbedingungen, ein Team ohne Sicherheit blieb trotz ähnlicher Ausstattung wie andere im Schweigen stecken.", "Das Produktionsteam, das Möbel beizt, verlor ständig Mitglieder an andere Arbeiten, sodass oft zwei oder drei Personen die Arbeit von sechs erledigten. Trotzdem zeigte es viele Beispiele für vorausschauendes Lernen; Mitglieder berichteten, dass sie Hinweise auf Fehler heute als Hilfe annehmen, weil sie den anderen gute Absichten unterstellen. Das Publikationsteam hatte eine ähnliche Ausstattung wie zwei andere Publikationsteams, lag aber bei psychologischer Sicherheit (3,9 gegenüber 5,0 und 5,9) und Lernverhalten (3,9 gegenüber 4,2 und 5,4) deutlich tiefer. Mitglieder berichteten, die Leiterin wolle nicht hören, wenn etwas schiefläuft; niemand fragte nach Hilfe, Probleme blieben ungelöst. Die Fälle zeigen eine Asymmetrie: Lernende Teams überwinden schwierige Rahmenbedingungen, während Teams ohne Sicherheit in einem Muster aus Schweigen stecken bleiben.", "S. 369–377, Tabelle 9"]
+    ],
+    limits:'Querschnittsdesign, daher keine Aussagen über Ursache und Wirkung (S. 379). Nur ein Unternehmen und 51 Teams, für die verwendeten Analysen eine kleine Stichprobe (S. 379). Die Angaben zu den Ursachen der psychologischen Sicherheit stammen aus demselben Fragebogen und sind deshalb vorläufig (S. 378). Das Konzept liess sich noch nicht klar von Vertrauen abgrenzen (S. 378). Untersucht wurden Teams, nicht einzelne Beziehungen zwischen Führungskraft und Person.',
+    rel:{
+      supports:'Dimension «Klarheit und Kultur», insbesondere die Verhaltensanker zum Umgang mit Fehlern. Den Hinweis bei der Vollform, dass ehrliche Fremdeinschätzungen ein Klima voraussetzen, in dem man Abweichungen ansprechen kann. Dimension «Steuerung», weil Coaching durch die Leitung mit psychologischer Sicherheit zusammenhängt.',
+      report:'Kap. 2.2 (Organisation und Kontext), Kap. 4.4 (Verhaltensanker Organisation), Kap. 6 (Grenzen der Selbst- und Fremdeinschätzung). Prozessbericht: Kriterium K3, psychologische Sicherheit in der Gruppe.',
+      may:'«Psychologische Sicherheit hängt mit Lernverhalten zusammen, und Lernverhalten hängt mit der Teamleistung zusammen.»',
+      maynot:'Dass psychologische Sicherheit direkt bessere Delegation bewirkt. Die Studie untersucht Lernen in Teams, nicht Delegation. Der Bezug zu unserem Modell ist eine Übertragung, die wir als solche kennzeichnen sollten.',
+      todo:'Für den Prozessbericht nützlich: Edmondsons Fragebogen zur psychologischen Sicherheit umfasst sieben Aussagen, etwa ob einem Fehler vorgehalten werden, ob man Probleme ansprechen kann und ob es sicher ist, ein Risiko einzugehen (S. 382). Eure Selbsteinschätzungsfragen zu K3 ähneln diesen Aussagen; ihr könntet sie ausdrücklich darauf abstützen.'}},
+
+  jackson:{status:'full', basisText:'frei zugängliche Fassung der Rutgers University (Seitenzahlen der Zeitschrift)', evid:'1 · Metaanalyse',
+    glance:'Metaanalyse über 96 Studien zu Rollenunklarheit (nicht wissen, was erwartet wird) und Rollenkonflikt (widersprüchliche Erwartungen). Beide hängen deutlich mit tieferer Zufriedenheit, tieferem Commitment und mehr Anspannung zusammen, mit der Arbeitsleistung aber nur schwach. Rückmeldung, Mitsprache, schriftliche Regeln und eine Führung, die Erwartungen klärt, gehen mit weniger Rollenunklarheit einher.',
+    about:'Bis Mitte der 1980er-Jahre gab es rund 200 Studien zu Rollenunklarheit und Rollenkonflikt mit widersprüchlichen Ergebnissen. Rollenunklarheit heisst, dass eine Person nicht genau weiss, was von ihr erwartet wird; Rollenkonflikt, dass sie widersprüchlichen Erwartungen ausgesetzt ist. Die Autoren wollten mit einer Metaanalyse klären, was sich gesichert sagen lässt, und schlagen Richtungen für die weitere Forschung vor (S. 16–17).',
+    method:'Systematische Suche in Zitationsdatenbanken und sechs Fachzeitschriften von 1970 bis 1983; von rund 200 gefundenen Artikeln erfüllten 96 die Bedingungen (S. 18). Ausgewertet wurden 29 Merkmale: zehn aus dem Arbeitsumfeld, fünf persönliche Merkmale, zehn Einstellungen und Gefühle sowie vier Verhaltensweisen. Die Korrelationen wurden nach dem Verfahren von Hunter, Schmidt und Jackson gemittelt und um Messfehler korrigiert (S. 19–21). Fast alle zugrunde liegenden Studien waren einmalige Befragungen (S. 27).',
+    findings:[
+      ["Umfeld und Führung hängen mit klareren Rollen zusammen", "Rollen sind klarer, wo es Rückmeldung, Mitsprache, schriftliche Regeln und eine Führung gibt, die Erwartungen klärt und sich um die Person kümmert.", "Korrigierte Korrelationen mit Rollenunklarheit: Rückmeldung von anderen −.58, Mitsprache bei Entscheiden −.55, Formalisierung (schriftliche Regeln und Verfahren) −.49, Aufgabenidentität (das Ergebnis der eigenen Arbeit sehen) −.47, Fürsorge der Führungskraft −.44, Strukturierung durch die Führungskraft −.43, Rückmeldung aus der Aufgabe selbst −.41, Autonomie −.39. Überraschend wirkt die Fürsorge der Führungskraft ebenso stark wie die Strukturierung; die Autoren vermuten, dass Anerkennung nach guter Leistung zeigt, was erwartet wird. Beim Rollenkonflikt wirkt Fürsorge stärker als Strukturierung (−.42 gegenüber −.27): Einseitig vorgegebene Erwartungen klären Rollen, lösen aber Konflikte kaum, während im Gespräch widersprüchliche Erwartungen angesprochen werden können. In einem Feldexperiment im Pflegebereich, in dem die Mitsprache gezielt erhöht wurde, hing sie nach sechs Monaten mässig mit weniger Rollenunklarheit und weniger Rollenkonflikt zusammen.", "S. 22–24, 28–34, Tabellen 2 und 3"],
+      ["Starke Zusammenhänge mit Einstellungen und Befinden", "Rollenunklarheit hängt deutlich mit Unzufriedenheit, tiefem Commitment, Anspannung und Kündigungsabsichten zusammen.", "Rollenunklarheit: allgemeine Arbeitszufriedenheit −.46, Zufriedenheit mit der Führungskraft −.53, mit der Arbeit selbst −.52, Commitment −.41, Arbeitsengagement −.44, Anspannung .47, Kündigungsabsicht .29. Rollenkonflikt zeigt ähnliche Werte, etwa −.48 für die allgemeine Zufriedenheit. Arbeitszufriedenheit war das am häufigsten untersuchte Ergebnis, in rund der Hälfte aller Studien. Drei Studien mit zwei Messzeitpunkten und ein Experiment stützen die Annahme, dass Rollenunklarheit der Unzufriedenheit vorausgeht und nicht umgekehrt. Für Commitment fehlt eine solche Prüfung; die Autoren bemängeln, dass bisher niemand erklären könne, warum dieser Zusammenhang besteht.", "S. 22–25, 38–41"],
+      ["Schwacher Zusammenhang mit Leistung", "Mit der tatsächlichen Leistung hängt Rollenunklarheit kaum zusammen. Nur die selbst eingeschätzte Leistung zeigt einen deutlicheren Zusammenhang.", "Objektive Leistung, etwa Verkaufsvolumen: −.10, nicht gesichert. Beurteilung durch andere: −.12. Selbsteinschätzung: −.37. In Feldstudien fanden Forschende mit objektiven Leistungsmassen wiederholt keinen Zusammenhang. Laborstudien zeigten dagegen, dass unklare Situationen mit schlechterer Leistung einhergehen. Die Autoren vermuten, dass die Art der Tätigkeit eine Rolle spielt: Wo Leistung stark von der Zusammenarbeit mit anderen abhängt, etwa in höheren Funktionen, könnte Rollenunklarheit mehr schaden als dort, wo man vor allem mit der Aufgabe selbst arbeitet. Den deutlicheren Zusammenhang bei der Selbsteinschätzung relativieren sie: Ein Experiment zeigte, dass Personen, die glauben, schlecht abgeschnitten zu haben, ihre Situation eher als unklar beschreiben.", "S. 23, 42–44"],
+      ["Persönliche Merkmale spielen eine kleine Rolle", "Alter, Ausbildung, Dauer im Job und Selbstwert hängen nur schwach mit Rollenunklarheit zusammen. Das Umfeld zählt deutlich mehr als die Person.", "Die Autoren fassen zusammen, dass Merkmale des Umfelds deutlich stärker mit Rollenunklarheit und Rollenkonflikt zusammenhängen als persönliche Merkmale. Mit wachsender Dauer im Job nimmt die Unklarheit leicht ab (−.16), vermutlich weil man mit der Zeit mehr über die Erwartungen anderer erfährt; alternativ verlassen Personen, die keine Klarheit erhalten, den Job eher. Mit Rollenkonflikt hängt die Dauer nicht zusammen: Widersprüchliche Erwartungen lassen sich offenbar nicht einfach durch Erfahrung auflösen. Auch die hierarchische Stufe hing kaum mit Rollenunklarheit zusammen.", "S. 22, 33, 37–38, 44"],
+      ["Grosse Unterschiede zwischen Studien", "Die Ergebnisse schwanken stark zwischen Studien. Wie stark Rollenunklarheit wirkt, hängt vermutlich von weiteren Bedingungen ab.", "Bei 25 von 29 Merkmalen für Rollenunklarheit und 17 von 29 für Rollenkonflikt blieb mehr als ein Viertel der Unterschiede zwischen den Studien unerklärt, nachdem Stichprobenfehler und Messungenauigkeit berücksichtigt waren. Nach der verwendeten Faustregel deutet das auf weitere Einflussfaktoren hin. Prüfen konnten die Autoren diese nicht, weil fast alle Studien gleich aufgebaut waren und gemischte Stichproben auswerteten. Sie empfehlen, Rollenunklarheit und Rollenkonflikt als getrennte Konstrukte mit eigenen Hypothesen zu untersuchen.", "S. 26–28, 44–46, Tabelle 4"],
+      ["Hinweis für die Praxis", "Schriftliche Regeln helfen nicht überall gleich, und es braucht Werkzeuge, die Unklarheiten in einer konkreten Beziehung sichtbar machen.", "Formalisierung verringert Rollenunklarheit, hilft aber wenig, wo Rollen schon durch mündliche Absprachen oder professionelle Normen klar sind. Bei Fachleuten mit eigenen professionellen Normen kann sie Konflikte sogar verstärken, weil formale Regeln andere Verhaltensweisen verlangen können als die Berufsnormen; schriftliche Regeln sollten deshalb mit diesen Normen vereinbar sein. Für Mitarbeitende ohne solche Normen, etwa im Sekretariat, kann Formalisierung vor widersprüchlichen Erwartungen schützen, weil sie festlegt, wer legitimerweise Anweisungen gibt. Zudem fordern die Autoren Diagnoseinstrumente, die nicht allgemeine Wahrnehmungen messen, sondern zeigen, welche Erwartungen in einer bestimmten Beziehung unklar oder widersprüchlich sind, etwa zwischen Mitarbeitenden und Führungskraft. In diese Richtung zielen Instrumente wie das AKV-Prüfraster oder die RACI-Matrix, auch wenn ihre Wirkung nicht untersucht ist.", "S. 32–33, 47–48"]
+    ],
+    limits:'Fast alle einbezogenen Studien sind Querschnittsbefragungen; Ursache und Wirkung lassen sich daher nicht bestimmen (S. 18, 27). Die meisten Studien verwenden denselben Fragebogen (S. 16–17). Die Daten stammen aus den 1970er- und frühen 1980er-Jahren, vorwiegend aus den USA. Untersucht wurden Rollen insgesamt, nicht einzelne delegierte Aufgaben.',
+    rel:{
+      supports:'Begründet, warum es sich lohnt, Aufgabe, Befugnis und Verantwortung zu klären: Unklare Rollen hängen deutlich mit Unzufriedenheit, tiefem Commitment und Anspannung zusammen. Zudem gehen schriftliche Regeln, Rückmeldung und Mitsprache mit klareren Rollen einher. Das stützt die Instrumente, die Dimension «Klarheit und Kultur» und die Steuerung über Rückmeldung.',
+      report:'Kap. 4.2 (Instrumente je Stufe), Kap. 2.2 (Organisation).',
+      may:'«Unklare Rollen hängen mit tieferer Zufriedenheit, tieferem Commitment und mehr Anspannung zusammen; schriftliche Regeln und Rückmeldung gehen mit klareren Rollen einher.»',
+      maynot:'Dass unklare Rollen die Leistung deutlich senken; der Zusammenhang mit Leistung ist schwach. Und: dass unsere Instrumente Rollenunklarheit verringern. Das ist plausibel, aber nicht geprüft.',
+      todo:'Korrekturbedarf: Im Modell V0.2 und bisher im Tool stand «Unklare Rollen hängen mit tieferer Leistung zusammen». Das ist zu stark. Besser: Zufriedenheit, Commitment und Anspannung. Im Tool ist das bereits angepasst.'}},
+
+  mayer:{status:'full', basisText:'JSTOR-Fassung auf der Plattform «Making Good» in Neuseeland (Seitenzahlen der Zeitschrift)', evid:'4 · Konzeptioneller Artikel',
+    glance:'Vertrauen ist die Bereitschaft, sich gegenüber einer anderen Person verletzlich zu machen, ohne sie kontrollieren zu können. Ob jemand vertraut, hängt von der eigenen Vertrauensneigung ab und davon, wie fähig, wohlwollend und integer die andere Person wahrgenommen wird. Ob daraus Handeln wird, etwa Delegation, hängt vom Vergleich zwischen Vertrauen und wahrgenommenem Risiko ab.',
+    about:'Die Autoren wollen Unklarheiten der Vertrauensforschung klären: Vertrauen wurde mit Kooperation, Zuversicht und Berechenbarkeit vermischt, und es war unklar, wie Vertrauen und Risiko zusammenhängen (S. 709–711). Ihr Modell beschreibt das Vertrauen einer bestimmten Person in eine andere bestimmte Person im Arbeitskontext (S. 711). Als Beispiel nennen sie ausdrücklich, dass eine Führungskraft einer Person ein wichtiges Kundenkonto überlässt, statt es selbst zu betreuen (S. 724–725).',
+    method:'Konzeptioneller Artikel ohne eigene Daten. Die Autoren werten frühere Definitionen und Modelle aus verschiedenen Disziplinen aus (Tabelle 1 fasst 22 Ansätze zusammen) und leiten daraus ein Modell mit sechs prüfbaren Thesen ab (S. 717–728).',
+    findings:[
+      ["Definition", "Vertrauen ist die Bereitschaft, sich verletzlich zu machen, ohne die andere Person kontrollieren zu können.", "Vollständig lautet die Definition: die Bereitschaft einer Partei, sich gegenüber den Handlungen einer anderen Partei verletzlich zu machen, in der Erwartung, dass diese eine für sie wichtige Handlung ausführt, unabhängig davon, ob man sie überwachen oder kontrollieren kann. Verletzlich sein heisst, dass etwas Wichtiges verloren gehen kann. Die Autoren unterscheiden scharf: Vertrauen ist die Bereitschaft, ein Risiko einzugehen; das tatsächliche Eingehen des Risikos ist das Ergebnis von Vertrauen. Für Delegation bedeutet das: Eine Führungskraft kann einer Person vertrauen und trotzdem nicht delegieren, wenn das Risiko zu hoch ist.", "S. 712, 724"],
+      ["Abgrenzung", "Kooperation ist ohne Vertrauen möglich, und Berechenbarkeit ist nicht dasselbe wie Vertrauen.", "Man kann mit jemandem zusammenarbeiten, dem man nicht vertraut, etwa wenn Kontrollen oder eine mächtige Vorgesetzte Fehlverhalten bestrafen würden; dann ist die Verletzlichkeit gering. Auch Zuversicht ist nicht Vertrauen: Bei Vertrauen erkennt man das Risiko und geht es bewusst ein, bei Zuversicht denkt man über Alternativen gar nicht nach. Berechenbarkeit genügt ebenfalls nicht: Eine Führungskraft, die zuverlässig «den Boten erschiesst», ist berechenbar, aber gerade deshalb wird niemand ihr schlechte Nachrichten überbringen. Verträge und Kontrollen gelten in der zitierten Literatur als schwacher, unpersönlicher Ersatz für Vertrauen.", "S. 710, 712–714"],
+      ["Drei Merkmale der Vertrauenswürdigkeit", "Ob jemand als vertrauenswürdig gilt, hängt von seiner Fähigkeit, seinem Wohlwollen und seiner Integrität ab.", "Fähigkeit umfasst Fertigkeiten, Kompetenzen und Eigenschaften, die in einem bestimmten Bereich Einfluss ermöglichen. Wohlwollen ist die Überzeugung, dass die andere Person einem Gutes tun will, unabhängig von eigenem Vorteil, wie eine Mentorin gegenüber ihrem Schützling. Integrität ist die Wahrnehmung, dass die Person Grundsätzen folgt, die man selbst akzeptiert; dazu tragen die Konsistenz früheren Handelns, glaubwürdige Berichte Dritter, ein Sinn für Gerechtigkeit und die Übereinstimmung von Worten und Taten bei. Die drei Merkmale fassen viele frühere, längere Listen mit bis zu zehn Faktoren zusammen. Sie variieren unabhängig voneinander, und schon ein Mangel bei einem davon kann Vertrauen untergraben: Einer fähigen und integren, aber nicht wohlwollenden Person würde man heikle Informationen über eigene Fehler kaum anvertrauen.", "S. 717–724, Tabellen 1 und 2"],
+      ["Fähigkeit ist bereichsspezifisch", "Wer in einem Gebiet kompetent ist, erhält dort Vertrauen, aber nicht automatisch in einem anderen.", "Eine Person kann in einem technischen Gebiet hoch kompetent sein und dort für analytische Aufgaben Vertrauen erhalten, im Kundenkontakt aber nicht, wenn ihr dort Ausbildung oder Erfahrung fehlen. Die Frage «Vertraust du ihr?» müsse deshalb immer heissen: «Vertraust du ihr, was zu tun?» Ob Vertrauen bei einer Aufgabe auf eine andere, unähnliche Aufgabe übertragen wird, halten die Autoren für fraglich. Zudem hängt die wahrgenommene Fähigkeit vom Kontext ab: Ändert sich die Lage, etwa durch einen Wechsel in der Unternehmensleitung, kann dieselbe Person als weniger fähig gelten, obwohl sich ihre Fertigkeiten nicht verändert haben.", "S. 717, 727, 729"],
+      ["Vertrauensneigung und Zeitverlauf", "Menschen vertrauen unterschiedlich leicht. Früh in einer Beziehung zählt vor allem die Integrität, später wird das Wohlwollen wichtiger.", "Die Vertrauensneigung ist eine stabile Eigenschaft, geprägt durch Erfahrungen, Persönlichkeit und Kultur. Sie bestimmt das Vertrauen vor allem dann, wenn man noch keine Informationen über die andere Person hat; im Extremfall führt sie zu blindem Vertrauen oder zu grundsätzlichem Misstrauen. Über die Integrität einer Person erfährt man früh etwas, durch Dritte und durch Beobachtung. Über ihr Wohlwollen erfährt man erst im Lauf der Zusammenarbeit. Deshalb vermuten die Autoren, dass Integrität früh und Wohlwollen später besonders wichtig ist. Manchmal muss man sich zuerst verletzlich machen, um überhaupt zu erfahren, wie die andere Person damit umgeht.", "S. 714–716, 722, 730"],
+      ["Vertrauen und Risiko", "Ob tatsächlich delegiert wird, hängt davon ab, ob das Vertrauen das wahrgenommene Risiko übersteigt.", "Als Beispiel nennen die Autoren eine Führungskraft, die einer Mitarbeiterin ein wichtiges Kundenkonto überlässt, statt es selbst zu betreuen; sie riskiert Folgen, falls die Mitarbeiterin es schlecht betreut. Das wahrgenommene Risiko umfasst alles ausserhalb der Beziehung, etwa was auf dem Spiel steht, wie vertraut der Bereich ist, Kontrollsysteme und soziale Einflüsse. Übersteigt das Vertrauen diese Schwelle, wird das Risiko eingegangen, sonst nicht. These 5 nennt die Ermächtigung einer unterstellten Person ausdrücklich als Beispiel. Dieselbe Logik verwendet unser Modell: Die Delegationsreife entspricht dem Vertrauen, das Aufgabenprofil dem Risiko.", "S. 724–726, These 5"],
+      ["Kontext und Kontrolle", "Starke Kontrollen können verhindern, dass Vertrauen entsteht, und ständige Überwachung kann einen Kreislauf des Misstrauens auslösen.", "Der Kontext beeinflusst, wie Fähigkeit, Wohlwollen und Integrität wahrgenommen werden und was im Einzelfall auf dem Spiel steht. Ein starkes Kontrollsystem kann die Entwicklung von Vertrauen hemmen, weil gutes Verhalten dann als Reaktion auf die Kontrolle und nicht als Zeichen von Vertrauenswürdigkeit gedeutet wird. Unter Bezug auf ältere Studien beschreiben die Autoren zudem, dass geringes Vertrauen zu mehr Überwachung führt. Eine häufig überwachte Person kann das als Misstrauen verstehen und mit Gegenreaktionen antworten, was die Überwachung wiederum zu rechtfertigen scheint. Für die Steuerung von Delegation heisst das: Vereinbarte Checkpoints sind etwas anderes als ungeplantes Nachkontrollieren.", "S. 726–728"],
+      ["Vertrauen entwickelt sich", "Vertrauen verändert sich mit den Erfahrungen: Gute Ergebnisse stärken es, schlechte schwächen es.", "Das Modell enthält eine Rückkopplung: Das Ergebnis eines eingegangenen Risikos verändert bei der nächsten Gelegenheit, wie Fähigkeit, Wohlwollen und Integrität der anderen Person wahrgenommen werden. Erledigt eine Mitarbeiterin eine wichtige übertragene Aufgabe sehr gut, steigt ihre wahrgenommene Vertrauenswürdigkeit; schadet sie dem Ruf der Führungskraft, sinkt sie. Je nach Situation wird das Ergebnis eher der Fähigkeit, dem Wohlwollen oder der Integrität zugeschrieben. Diese Rückkopplung entspricht dem Entwicklungspfad in unserem Modell, der nach bewährter Zusammenarbeit eine höhere Stufe erlaubt.", "S. 727–728, These 6"]
+    ],
+    limits:'Konzeptioneller Beitrag ohne eigene empirische Prüfung (S. 728–729). Das Modell beschreibt einseitiges Vertrauen einer Person in eine andere, nicht gegenseitiges Vertrauen (S. 729–730). Die Autoren betonen, dass sich Vertrauen selbst schwer messen lässt (S. 729).',
+    rel:{
+      supports:'Die Grundlogik unseres Modells: Mayer et al. vergleichen Vertrauen mit dem wahrgenommenen Risiko, unser Modell vergleicht die Delegationsreife mit dem Aufgabenprofil. Zudem stützt der Artikel die Verhaltensanker zu Vertrauen (Zusagen einhalten, im gemeinsamen Interesse handeln), die Ebene des Modells (eine bestimmte Aufgabe und eine bestimmte Person, weil Fähigkeit bereichsspezifisch ist) und die Dimension «Bereitschaft abzugeben», weil ständiges Kontrollieren Misstrauen signalisiert.',
+      report:'Kap. 2.2 (Vertrauen), Kap. 4.1 (Grundlogik des Modells), Kap. 4.4 (Verhaltensanker).',
+      may:'«Mayer et al. (1995) beschreiben Vertrauen als Bereitschaft, sich verletzlich zu machen, und unterscheiden Fähigkeit, Wohlwollen und Integrität als Grundlagen der Vertrauenswürdigkeit» (Formulierungen «beschreiben», «nehmen an»).',
+      maynot:'Dass Vertrauen nachweislich zu mehr Delegation führt; der Artikel formuliert Thesen, prüft sie aber nicht. Empirische Belege für den Zusammenhang liefern eher Yukl & Fu (1999).',
+      todo:'Überschneidung klären: In unserem Modell sind «Kompetenz der Person» und «Vertrauen» getrennt, bei Mayer et al. ist Fähigkeit ein Teil der Vertrauenswürdigkeit. Im Bericht kurz begründen, warum wir Kompetenz separat erfassen, etwa weil sie gezielt entwickelt werden kann. Der Befund zur Überwachung ist ein gutes Argument für feste Checkpoints statt ungeplantem Nachschauen.'}},
+
+  vroom:{status:'full', basisText:'Fassung bei der Plattform SciSpace (Seitenzahlen der Zeitschrift)', evid:'4 · Übersichtsartikel mit Verweisen auf empirische Studien',
+    glance:'Führung hängt von der Situation ab. Am Beispiel ihres eigenen Modells zur Beteiligung an Entscheiden zeigen die Autoren, dass die Situation das Führungsverhalten etwa dreimal stärker prägt als persönliche Vorlieben. Ratschläge wie «Delegiere!» sind nach ihnen ohne Angabe der Situation wenig wert.',
+    about:'Der Artikel definiert Führung als Prozess, Menschen zu motivieren, gemeinsam Grosses zu erreichen (S. 18), und ordnet drei Theoriefamilien ein: die Suche nach Führungseigenschaften, die Erforschung von Führungsverhalten und rein situative Ansätze (S. 18–20). Kontingenztheorien, die Person und Situation verbinden, halten die Autoren für am besten durch Befunde gestützt (S. 20). Im Zentrum steht ihr eigenes Modell dazu, wie stark Führungskräfte ihre Mitarbeitenden an Entscheiden beteiligen sollten (S. 20–22).',
+    method:'Übersichtsartikel ohne eigene neue Daten. Er fasst die Forschung zum Modell von Vroom, Yetton und Jago zusammen, darunter Studien, in denen Führungskräfte zu 30 Fallbeispielen angaben, wie sie entscheiden würden, sowie eine Trainingsstudie mit 159 Führungskräften (S. 21–22).',
+    findings:[
+      ["Das normative Modell", "Das Modell bestimmt anhand von Merkmalen der Situation, welche Formen der Beteiligung ungeeignet sind.", "Vroom und Yetton (1973) unterscheiden fünf Entscheidungsprozesse, von stark autoritär über konsultativ bis zum Konsens. Sieben Merkmale der Situation, die sich von Entscheid zu Entscheid ändern, etwa die Bedeutung des Entscheids, der Bedarf an Akzeptanz, die Übereinstimmung der Ziele und das Konfliktpotenzial, steuern die Wahl. Regeln schliessen jene Prozesse aus, die die Qualität oder die Umsetzung des Entscheids gefährden würden. Dargestellt wird das Modell meist als Entscheidungsbaum. Ausgangspunkt war, dass Übersichten und Metaanalysen keinen allgemeinen Vorteil von Beteiligung zeigten; ihre Wirkung hängt von der Situation ab.", "S. 20–21"],
+      ["Spielraum innerhalb des Zulässigen", "Bleiben mehrere Prozesse zulässig, darf die Führungskraft wählen, etwa nach Zeitaufwand oder nach Entwicklungschancen.", "Das Modell schreibt nicht eine einzige richtige Lösung vor, sondern grenzt die zulässigen Möglichkeiten ein. Unter den übrigen kann die Führungskraft wählen; als zusätzliche Kriterien nennen die Autoren den Zeitaufwand und Entwicklungschancen für die Mitarbeitenden. Unser Modell geht hier anders vor: Es schlägt die höchste zulässige Stufe vor. Beide Wege lassen sich begründen; im Bericht sollte der Unterschied bewusst diskutiert werden.", "S. 21"],
+      ["Empirische Stützung", "Mehrere Studien stützen die Gültigkeit des Modells, das später erweitert wurde.", "Sechs Studien, zusammengefasst in Vroom und Jago (1988), sowie spätere Untersuchungen stützen das Modell und seine Regeln. 1988 kamen fünf weitere Situationsmerkmale hinzu, etwa starker Zeitdruck, und die Regeln wurden durch Gleichungen ersetzt, um die Empfehlungen genauer zu machen. Zwei Studien prüften, ob diese Erweiterung die Vorhersagen verbessert. Vroom (2000) passte das Modell nochmals an. Die Einzelheiten dieser Studien stehen nicht im Artikel; wer sie zitieren will, muss die Originale beiziehen.", "S. 21"],
+      ["Die Situation zählt mehr als der Stil", "Persönliche Vorlieben erklären nur etwa 8–10 % des Führungsverhaltens, die Situation etwa 30 %.", "Führungskräfte erhielten 30 schriftliche Fälle, in denen jeweils systematisch Merkmale der Situation variiert waren, und wählten pro Fall einen der fünf Entscheidungsprozesse. Unterschiede zwischen den Personen im durchschnittlichen Mass an Beteiligung erklärten nur etwa 8–10 % der gesamten Unterschiede, die Situation etwa 30 %. Die Autoren folgern, es sei sinnvoller, von partizipativen und autoritären Situationen zu sprechen als von partizipativen und autoritären Führungskräften. Gemessen wurde allerdings, wie Führungskräfte entscheiden würden, nicht, wie sie tatsächlich entschieden haben.", "S. 21"],
+      ["Fachwissen der Mitarbeitenden führt zu mehr Beteiligung", "Fast alle Führungskräfte beziehen Mitarbeitende stärker ein, wenn diese das nötige Wissen haben. Bei anderen Regeln unterscheiden sie sich stark.", "Aus den Antworten lassen sich die unausgesprochenen Entscheidungsregeln einzelner Führungskräfte ablesen. Eine weit verbreitete Regel: mehr Beteiligung, wenn die Mitarbeitenden über das Fachwissen zum Problem verfügen. Andere Regeln unterscheiden sich: In einer Studie mit über 1000 Führungskräften beteiligten 38 % bei hohem Konfliktpotenzial mehr, 58 % weniger. Zudem kombinieren Führungskräfte Merkmale: Ist die Akzeptanz der Mitarbeitenden wichtig, beteiligen sie bei Konflikten weniger, weil Beteiligung den Konflikt verschärfen könnte; ist Akzeptanz unwichtig, beteiligen sie mehr, weil Konflikt dann die Qualität verbessern kann. Die Fachwissensregel entspricht unserer Untergrenze «Wissen liegt bei der Person».", "S. 21"],
+      ["Training wirkt", "Ein Training mit dem Modell und Rückmeldungen zu den eigenen Entscheidungsregeln machte Führungskräfte partizipativer, vor allem dort, wo das Modell Beteiligung empfiehlt.", "159 Abteilungsleitende eines internationalen Reise- und Finanzunternehmens absolvierten ein viertägiges Training in Gruppen von rund 20 Personen. Grundlage waren Fälle, in denen acht für die Machtverteilung relevante Faktoren systematisch variiert wurden, sodass jede Person ihre eigenen Entscheidungsregeln zurückgemeldet erhielt. Sechs Monate bis zwei Jahre später beurteilten Vorgesetzte, Kolleginnen und Kollegen sowie Mitarbeitende die Teilnehmenden als partizipativer, vor allem in Situationen, in denen das Modell Beteiligung als wirksam einstuft. Nach Angaben der Autoren haben inzwischen weit über 100 000 Führungskräfte ein solches Training durchlaufen. Für unser Tool ist das ein Argument, dass eine strukturierte Einschätzung mit Rückmeldung das Führungsverhalten verändern kann.", "S. 22"],
+      ["Kritik an situationslosen Ratschlägen und an Situational Leadership", "Ratschläge wie «Delegiere!» gelten nicht überall, und Situational Leadership berücksichtigt nur ein einziges Situationsmerkmal.", "Populäre Managementliteratur sei voller Maximen wie «Gib Entscheidungsmacht nach unten», «Delegiere» oder «Vertraue den Menschen», die nichts darüber sagen, wann sie wirken und wann nicht. Normative Theorien brauchen deshalb Angaben zur Situation. Tannenbaum und Schmidt (1958) hätten das Denken in diese Richtung angestossen; Hersey und Blanchard gingen einen Schritt weiter, indem sie vier Stile von «Anweisen» bis «Delegieren» der Situation zuordneten. Ihr einziges Situationsmerkmal, die Reife der Mitarbeitenden, übersehe aber wichtige andere Merkmale des Kontexts. Für unseren Modellvergleich ist das ein direkt zitierbares Argument, warum unser Modell neben der Person auch die Aufgabe und die Organisation einbezieht.", "S. 23"]
+    ],
+    limits:'Übersichtsartikel der Modellautoren selbst; die zugrunde liegenden Studien sind hier nur zusammengefasst. Ein Teil der Befunde stammt aus Antworten auf schriftliche Fallbeispiele, also aus beabsichtigtem und nicht aus tatsächlichem Verhalten (S. 21). Das Modell betrifft die Beteiligung an Entscheiden, nicht Delegation im engeren Sinn. Die vollständige Liste der Situationsmerkmale steht nicht in diesem Artikel, sondern in Vroom und Jago (1988).',
+    rel:{
+      supports:'Das Aufgabenprofil und die Untergrenze aus der Informationslage. Die Logik «ungeeignete Optionen ausschliessen, dann innerhalb des Zulässigen wählen» entspricht unserer Ober- und Untergrenze. Die Kritik an Situational Leadership stützt unsere Begründung, warum ein eigenes Modell mit mehreren Merkmalen nötig ist.',
+      report:'Kap. 2.2, Kap. 2.5 (Modellvergleich), Kap. 4.3 (Aufgabenprofil).',
+      may:'«Vroom und Jago (2007) zeigen in ihrer Übersicht, dass situative Merkmale das Ausmass an Beteiligung stärker prägen als persönliche Vorlieben der Führungskraft.»',
+      maynot:'Dass unsere konkreten Kriterien und Zahlen aus Vroom stammen. Wir lehnen uns an die Logik an; Folgen, Korrigierbarkeit und die Tabelle sind unsere Setzung. Zudem geht es bei Vroom um Beteiligung an Entscheiden, was nur teilweise dasselbe ist wie Delegation.',
+      todo:'Für den Modellvergleich nützlich: Vroom lässt Spielraum innerhalb der zulässigen Optionen, unser Modell legt eine einzige Stufe fest. Das ist eine bewusste Designentscheidung, die wir im Bericht begründen oder überdenken sollten. Wer die genauen Situationsmerkmale braucht, muss Vroom und Jago (1988) beiziehen.'}},
+  lee:{status:'short', basisText:'Abstract und Angaben im Repositorium der University of Exeter; Volltext nicht frei zugänglich', evid:'1 · Metaanalyse',
+    glance:'Metaanalyse über 105 Stichproben: Empowering Leadership hängt positiv mit Aufgabenleistung, freiwilligem Engagement über die Rolle hinaus (Organizational Citizenship Behavior) und Kreativität zusammen, bei einzelnen Personen wie bei Teams.',
+    known:'Der Zusammenhang bleibt bestehen, wenn transformationale Führung und die Beziehungsqualität (LMX) berücksichtigt werden; Empowering Leadership erklärt also etwas Eigenes. Bei einzelnen Personen wirken zwei Mechanismen: Vertrauen in die Führungskraft und psychologisches Empowerment, also das Gefühl, Einfluss zu haben und Sinnvolles zu tun. Für die Aufgabenleistung vermittelt zusätzlich LMX. Bei Teams vermittelt Team-Empowerment den Effekt auf die Leistung, Wissensaustausch dagegen nicht. Effektgrössen und Randbedingungen müsst ihr im Original nachlesen.',
+    relShort:'Belegt in der Ausgangslage den Nutzen von Delegation und stützt die Dimension «Motivation». Bericht: Kap. 1, Kap. 2.3. Als Metaanalyse ist die Formulierung «zeigt» zulässig. Wichtig: Empowering Leadership umfasst mehr als Delegation, etwa Informationen teilen und zu eigenständigem Entscheiden ermutigen. Weil die Quelle zentral für die Ausgangslage ist, sollte jemand den Volltext über Swisscovery lesen.'},
+  cheong:{status:'short', basisText:'Abstract und Angaben aus Studien, die Cheong et al. zitieren; Volltext nicht frei zugänglich', evid:'3 · Feldstudie (Design im Original prüfen)',
+    glance:'Empowering Leadership hat zwei Seiten: Sie stärkt über die Selbstwirksamkeit die Leistung, kann aber gleichzeitig die arbeitsbedingte Anspannung erhöhen, was diesen positiven Effekt schmälert.',
+    known:'Ausgehend von den Kosten der Autonomie und der Rollentheorie zeigen die Autoren einen ermöglichenden und einen belastenden Prozess. Bestimmte ermächtigende Verhaltensweisen der Führungskraft erhöhen die empfundene Anspannung, was den positiven Einfluss auf die Rollenleistung verringert. Gemäss späteren Studien, die den Artikel zitieren, wurden die Daten in Unternehmen und Forschungszentren in Südkorea erhoben. Die Studie gilt als einer der ersten Belege für eine «Schattenseite» von Empowering Leadership.',
+    relShort:'Begründet, dass Stufe 5 nicht automatisch das Ziel ist, und die Massnahme «bei Überlastung nicht erhöhen». Bericht: Kap. 2.3, Kap. 4.2. Vor dem Zitieren Stichprobe und Design im Original prüfen.'},
+  akinola:{status:'short', basisText:'Abstract und Textausschnitte aus Suchergebnissen; die frei zugängliche Fassung der Mitautorin ist verlinkt, war für mich aber nicht abrufbar', evid:'2–3 · Experimente und Befragungen',
+    glance:'Fünf Studien zu Geschlechterunterschieden: Frauen verbinden Delegieren stärker mit durchsetzungsorientierten Eigenschaften, haben negativere Assoziationen dazu und mehr Schuldgefühle. Sie delegieren deshalb weniger und erleben die Interaktion beim Delegieren als weniger gut.',
+    known:'Die Autorinnen argumentieren, dass Delegation sowohl gemeinschaftsorientierte als auch durchsetzungsorientierte Seiten hat, Frauen aber stärker die durchsetzungsorientierte wahrnehmen, die schlecht zu den Rollenerwartungen an sie passt. Die erste Studie war eine Befragung von MBA-Studierenden; in einer Zusatzbefragung von 46 Managerinnen nannten diese die Sorge, Mitarbeitende zu überlasten, als Grund, nicht zu delegieren. Frauen fühlten sich nach dem Delegieren schuldiger. Wird Delegation als gemeinschaftsorientiert dargestellt, etwa als Förderung der Mitarbeitenden, schwächen sich die negativen Assoziationen ab.',
+    relShort:'Stützt die Dimension «Bereitschaft abzugeben»: Ob delegiert wird, hängt auch von Haltungen und Gefühlen der Führungskraft ab. Bericht: Kap. 2.2. Für die Empfehlungen nützlich: Delegation als Förderung darstellen. Vorsicht: Die Studie untersucht Geschlechterunterschiede; im Bericht nicht auf alle Führungskräfte verallgemeinern.'},
+  locke:{status:'short', basisText:'Abstract und Textausschnitte aus Suchergebnissen; Volltext nicht abrufbar', evid:'4 · Übersicht über ein Forschungsprogramm',
+    glance:'Zusammenfassung von 35 Jahren Forschung zur Zielsetzungstheorie: Konkrete und anspruchsvolle Ziele führen zu besserer Leistung als vage Ziele wie «Gib dein Bestes».',
+    known:'Die Autoren beschreiben die Kernbefunde, die Mechanismen, über die Ziele wirken, die Bedingungen, unter denen sie wirken, und den Zusammenhang mit Zufriedenheit. In Metaanalysen zeigten sich mittlere bis grosse Effekte. Die Leistung flacht erst ab, wenn die Grenzen der Fähigkeiten erreicht sind oder die Bindung an ein sehr schwieriges Ziel nachlässt. Ziele wirken unter anderem, indem sie Aufmerksamkeit lenken. Personen mit hoher Selbstwirksamkeit setzen sich höhere Ziele, binden sich stärker an vorgegebene Ziele und reagieren besser auf negative Rückmeldung.',
+    relShort:'Einzige Quelle für die Dimension «Steuerung» (über Ziele statt Arbeitsschritte führen) und das Delegationsgespräch mit Ziel, Grenzen und Rückmeldung. Bericht: Kap. 4.4. Vor dem Zitieren die genauen Aussagen und Randbedingungen im Original prüfen.'},
+  fleenor:{status:'short', basisText:'Abstract (Repositorium der Wright State University) und Zusammenfassung in einer späteren Studie; Volltext nicht frei zugänglich', evid:'4 · Literaturübersicht',
+    glance:'Literaturübersicht zur Übereinstimmung zwischen Selbst- und Fremdeinschätzung von Führungskräften, mit Schwerpunkt auf Forschung ab 1997.',
+    known:'Das Interesse an dieser Übereinstimmung beruht vor allem auf ihrem vermuteten Zusammenhang mit Selbstwahrnehmung und Führungswirksamkeit, etwa bei 360-Grad-Feedback. Die Studien verwenden unterschiedliche Masse, was zu widersprüchlichen Befunden führt. Der Review behandelt Modelle der Übereinstimmung, Einflüsse auf Selbst- und Fremdeinschätzungen, Zusammenhänge mit anderen Merkmalen sowie Mess- und Auswertungsfragen. Gemäss einer späteren Studie, die den Review zusammenfasst, stimmen Selbst- und Fremdeinschätzungen in der Regel weniger überein als Einschätzungen verschiedener Aussenstehender untereinander, und Selbstüberschätzung geht mit schlechteren Ergebnissen einher.',
+    relShort:'Begründet die Vollform des Delegations-Checks und die Grenzen der Kurzform. Bericht: Kap. 4.4, Kap. 6. Vor dem Zitieren die konkreten Befunde im Original prüfen.'},
+  woerkom:{status:'short', basisText:'Abstract; Volltext nicht frei zugänglich', evid:'3 · Befragungsstudie',
+    glance:'442 Mitarbeitende aus 39 Abteilungen von acht niederländischen und belgischen Organisationen: Wer erlebt, dass er oder sie die eigenen Stärken erkennen, entwickeln und einsetzen kann, ist häufiger positiv gestimmt und leistet mehr, innerhalb und ausserhalb der eigentlichen Rolle.',
+    known:'Ausgangspunkt ist eine stärkenorientierte Personalphilosophie, die davon ausgeht, dass Leistung am besten über die Stärken der Einzelnen gefördert wird. Das stärkenbasierte Klima, also die wahrgenommenen Möglichkeiten, Stärken zu erkennen, zu entwickeln und einzusetzen, hing mit Leistung zusammen; vermittelt wurde dieser Zusammenhang durch positive Gefühle bei der Arbeit. Ausgewertet mit Mehrebenenanalysen.',
+    relShort:'Grundlage für die offene Frage, ob der Einsatz von Stärken eine eigene Dimension wird. Bericht: Kap. 2.4. Achtung: Die Studie untersucht das Klima in der Organisation, nicht, ob eine bestimmte Aufgabe zu den Stärken einer Person passt. Die Übertragung als solche kennzeichnen.'},
+  tannenbaum:{status:'short', basisText:'übereinstimmende Darstellungen in Sekundärquellen; Original nicht eingesehen', evid:'4 · Konzeptioneller Fachartikel',
+    glance:'Klassischer Artikel aus der Harvard Business Review: Führungsverhalten als Kontinuum zwischen «die Führungskraft entscheidet» und «die Mitarbeitenden entscheiden in einem gesetzten Rahmen». Welcher Punkt passt, hängt von Kräften in der Führungskraft, in den Mitarbeitenden und in der Situation ab.',
+    known:'Das Kontinuum beschreibt sieben Verhaltensweisen, vom Verkünden eines Entscheids über Überzeugen und Konsultieren bis zum Übertragen der Entscheidung innerhalb von Grenzen. Kräfte in der Führungskraft sind ihr Wertesystem, ihr Vertrauen in die Mitarbeitenden, ihre Führungsneigung und ihr Sicherheitsbedürfnis in unsicheren Situationen. Kräfte in den Mitarbeitenden sind unter anderem ihr Bedürfnis nach Unabhängigkeit, ihre Bereitschaft, Verantwortung zu übernehmen, und ihr Wissen. Kräfte in der Situation sind die Art der Organisation, die Wirksamkeit der Gruppe, das Problem selbst und der Zeitdruck. Die Verantwortung bleibt auch bei übertragenen Entscheiden bei der Führungskraft. In einer Neuauflage von 1973 ergänzten die Autoren die Umwelt als weitere Kraft.',
+    relShort:'Grundlage der fünf Delegationsstufen. Die drei Kräfte entsprechen auffallend genau unseren Dimensionen (Führungskraft, Mitarbeitende, Aufgabe und Organisation); das ist ein gutes Argument für den Aufbau des Modells. Bericht: Kap. 2.1, 2.5. Prüfen, ob ihr das Original von 1958 oder die Neuauflage von 1973 zitiert, und die Kräfte im Original nachlesen.'},
+  schreyogg:{status:'short', basisText:'Verlagsangaben; Buch nicht eingesehen', evid:'5 · Lehrbuch',
+    glance:'Deutschsprachiges Standardlehrbuch der Organisationslehre.',
+    known:'Gemäss Verlagsangaben behandelt es unter anderem begriffliche Grundlagen, Entwicklungslinien der Organisationstheorie, die Strukturierung von Aufgaben sowie organisatorischen Wandel. Ob und auf welchen Seiten das Kongruenzprinzip behandelt wird, habe ich nicht geprüft. 2024 ist eine 7. Auflage erschienen.',
+    relShort:'Quelle für das AKV-Prüfraster und das Kongruenzprinzip. Bericht: Kap. 2.1, 4.2. Vor dem Zitieren Kapitel und Seite im Buch nachschlagen.'}
+};
+
+// Wichtigkeit der Quelle für das Tool
+const IMP_LEVELS = ['Zentral','Wichtig','Ergänzend'];
+const IMP = {
+  tannenbaum:['Zentral','Grundlage der fünf Delegationsstufen. Die drei Kräfte (Führungskraft, Mitarbeitende, Situation) entsprechen dem Aufbau unserer Dimensionen.'],
+  vroom:['Zentral','Grundlage des Aufgabenprofils und der Untergrenze aus der Informationslage; zentrales Argument im Modellvergleich.'],
+  mayer:['Zentral','Liefert die Grundlogik des Modells (Vertrauen gegen Risiko) und die Grundlage der Dimension «Vertrauen».'],
+  yuklfu:['Zentral','Wichtigste empirische Studie direkt zu Delegation. Stützt «Kompetenz der Person» und «Vertrauen» und relativiert das Engpassprinzip.'],
+  lorinkova:['Wichtig','Prägt Entwicklungspfad, Kapazität und den Hinweis zum Zeitdruck. Liefert ein Gegenargument zur Bandregel.'],
+  edmondson:['Wichtig','Stützt die Dimension «Klarheit und Kultur» und die Vollform. Auch für den Prozessbericht nützlich.'],
+  jackson:['Wichtig','Begründet, warum es die Instrumente braucht.'],
+  akinola:['Wichtig','Einzige empirische Quelle zur Dimension «Bereitschaft abzugeben».'],
+  lee:['Wichtig','Belegt den Nutzen von Delegation in der Ausgangslage und stützt die Dimension «Motivation».'],
+  cheong:['Wichtig','Begründet, warum Stufe 5 nicht automatisch das Ziel ist und bei Überlastung nicht erhöht wird.'],
+  locke:['Ergänzend','Einzige Quelle zur Dimension «Steuerung». Wird wichtig, falls die Steuerung im Bericht ausführlicher behandelt wird.'],
+  fleenor:['Ergänzend','Begründet die Vollform der Einschätzung.'],
+  schreyogg:['Ergänzend','Begriffliche Grundlage für das AKV-Prüfraster und das Kongruenzprinzip.'],
+  woerkom:['Ergänzend','Nur für die offene Variante «Stärken». Wird wichtig, falls die Gruppe Stärken als Dimension aufnimmt.']
+};
+function impTag(k){ const i=IMP[k]; return i ? `<span class="ilvl lvl${IMP_LEVELS.indexOf(i[0])}">${i[0]}</span>` : ''; }
+
+// ---------- Quellen-Layover ----------
+const infoRegistry = {};
+function srcBtn(r){ return `<button type="button" class="srcbtn" data-src="${r}">${SRC[r].short}<span aria-hidden="true"> ›</span></button>`; }
+function usedIn(k){
+  const out = [];
+  Object.keys(INFO).forEach(key=>{ if(INFO[key].basis.some(b=>(b.refs||[]).includes(k))) out.push({key, label:INFO[key].t}); });
+  if(k==='jackson') out.push({key:'instr', label:'Instrumente'});
+  if(k==='schreyogg' && !out.some(o=>o.key==='instr')) out.push({key:'instr', label:'AKV-Prüfraster'});
+  return out;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+let drawerOpener = null;
+function drawerEls(){ return {d:document.getElementById('drawer'), b:document.getElementById('dBack'), body:document.getElementById('dBody'), title:document.getElementById('dTitle'), back:document.getElementById('dBackBtn')}; }
+function openDrawer(){
+  const e = drawerEls();
+  if(e.d.hidden){ drawerOpener = document.activeElement; }
+  e.d.hidden=false; e.b.hidden=false; document.body.classList.add('drawer-open');
+  requestAnimationFrame(()=>e.d.classList.add('in'));
+}
+function closeDrawer(){
+  const e = drawerEls();
+  e.d.classList.remove('in'); e.d.hidden=true; e.b.hidden=true; document.body.classList.remove('drawer-open');
+  if(drawerOpener && document.contains(drawerOpener)) drawerOpener.focus();
+}
+function badge(k){ return SUM[k] && SUM[k].status==='full' ? '<span class="sbadge full">Zusammenfassung aus Volltext</span>' : '<span class="sbadge short">Kurzinfo</span>'; }
+function openList(){
+  const e = drawerEls(); openDrawer();
+  e.title.textContent = 'Quellen'; e.back.hidden = true;
+  const ord = k => IMP[k] ? IMP_LEVELS.indexOf(IMP[k][0]) : 9;
+  const keys = Object.keys(SRC).sort((a,b)=>{ const fa=SUM[a]&&SUM[a].status==='full'?0:1, fb=SUM[b]&&SUM[b].status==='full'?0:1; return ord(a)-ord(b) || fa-fb || SRC[a].apa.localeCompare(SRC[b].apa,'de'); });
+  const heads = ['Zentral für das Tool','Wichtig','Ergänzend'];
+  let html = `<p class="dintro">Die Quellen sind nach ihrer Wichtigkeit für das Tool geordnet. Zu jeder gibt es eine Zusammenfassung und den Bezug zu unserer Arbeit; ausführlich dort, wo der Volltext frei zugänglich war.</p>`;
+  [0,1,2].forEach(lv=>{
+    const ks = keys.filter(k=>ord(k)===lv); if(!ks.length) return;
+    html += `<h3 class="sgroup">${heads[lv]}</h3><ul class="slist">` + ks.map(k=>`<li><button type="button" class="sitem" data-open="${k}"><span class="stitle">${SRC[k].short}</span>${badge(k)}<span class="shint">${esc(IMP[k][1])}</span><span class="skind">${esc(SRC[k].kind)}</span></button></li>`).join('') + '</ul>';
+  });
+  e.body.innerHTML = html;
+  e.title.focus();
+}
+function boldLead(t){ const i=t.indexOf(': '); return (i>0&&i<70) ? `<b>${esc(t.slice(0,i))}:</b> ${esc(t.slice(i+2))}` : esc(t); }
+function para(t){ return `<p>${esc(t)}</p>`; }
+function openSource(k){
+  const e = drawerEls(); openDrawer();
+  const s = SRC[k], m = SUM[k] || {status:'short', glance:'Noch keine Zusammenfassung vorhanden.', known:'', relShort:'', basisText:'', evid:'–'};
+  e.title.textContent = s.short; e.back.hidden = false;
+  const used = usedIn(k);
+  let html = `<div class="shead">${badge(k)}<span class="sevid">Evidenzstufe ${esc(m.evid)}</span></div>
+    ${IMP[k]?`<p class="simp"><span class="simpl">Wichtigkeit für das Tool:</span> ${impTag(k)} ${esc(IMP[k][1])}</p>`:''}
+    <p class="sapa">${s.apa}</p>
+    <p class="slinks">${srcLinks(k)}</p>
+    ${used.length?`<p class="sused"><span>Verwendet bei:</span> ${used.map(u=>`<button type="button" class="ulink" data-go="${u.key}">${esc(u.label)}</button>`).join('')}</p>`:''}
+    <section class="sblock"><h3>Auf einen Blick</h3>${para(m.glance)}</section>`;
+  if(m.status==='full'){
+    html += `<details class="sdet"><summary>Worum es geht</summary>${para(m.about)}</details>
+      <details class="sdet"><summary>So wurde untersucht</summary>${para(m.method)}</details>
+      <details class="sdet" open><summary>Kernaussagen: kurz und ausführlich, mit Seitenzahlen</summary><ol class="sfind">${m.findings.map(f=>f.length>3?`<li><p class="fshort"><b>${esc(f[0])}:</b> ${esc(f[1])} <span class="page">(${esc(f[3])})</span></p><p class="flong">${esc(f[2])}</p></li>`:`<li>${boldLead(f[0])} <span class="page">(${esc(f[1])})</span></li>`).join('')}</ol></details>
+      <details class="sdet"><summary>Grenzen der Studie</summary>${para(m.limits)}</details>
+      <details class="sdet rel" open><summary>Bezug zu unserer Arbeit</summary>
+        <dl class="srel"><dt>Was die Quelle stützt</dt><dd>${esc(m.rel.supports)}</dd>
+        <dt>Wo im Bericht</dt><dd>${esc(m.rel.report)}</dd>
+        <dt>Das dürfen wir schreiben</dt><dd>${esc(m.rel.may)}</dd>
+        <dt>Das dürfen wir nicht ableiten</dt><dd>${esc(m.rel.maynot)}</dd>
+        <dt>Hinweis für die Gruppe</dt><dd>${esc(m.rel.todo)}</dd></dl></details>`;
+  } else {
+    html += `<details class="sdet" open><summary>Was bekannt ist</summary>${para(m.known)}</details>
+      <details class="sdet rel" open><summary>Bezug zu unserer Arbeit</summary>${para(m.relShort)}</details>`;
+  }
+  html += `<p class="sprov">Erstellt mit KI auf Basis von: ${esc(m.basisText)}. Stand ${SUM_DATE}. Vor der Verwendung im Bericht prüfen, besonders Zahlen und Zitate.</p>`;
+  e.body.innerHTML = html; e.body.scrollTop = 0; e.title.focus();
+}
+function goToInfo(key){
+  closeDrawer();
+  if(key==='instr'){ document.getElementById('instrPanel').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if(key==='staerken' && !infoRegistry.staerken){ key='vStaerken'; }
+  const r = infoRegistry[key]; if(!r) return;
+  r.box.classList.add('open'); r.btn.setAttribute('aria-expanded','true');
+  r.box.scrollIntoView({behavior:'smooth', block:'center'});
+  r.btn.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const sb = e.target.closest('.srcbtn'); if(sb){ e.preventDefault(); e.stopPropagation(); openSource(sb.dataset.src); return; }
+  const it = e.target.closest('[data-open]'); if(it){ openSource(it.dataset.open); return; }
+  const go = e.target.closest('[data-go]'); if(go){ goToInfo(go.dataset.go); return; }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('drawer').hidden) closeDrawer(); });
+
+document.getElementById('openSources').addEventListener('click',openList);
+document.getElementById('dClose').addEventListener('click',closeDrawer);
+document.getElementById('dBack').addEventListener('click',closeDrawer);
+document.getElementById('dBackBtn').addEventListener('click',openList);
+renderChips();
+renderSources();
+setupStaticInfo();
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderResult);
+renderAll();
+</script>
+</body>
+</html>
