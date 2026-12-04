@@ -221,6 +221,22 @@ body.drawer-open{overflow:hidden}
 .srel dd{margin:2px 0 0}
 .sdet.rel{background:var(--surface)}
 .sprov{margin-top:14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.v3{display:inline-block;font-size:11px;font-weight:700;color:var(--orange);border:1px solid var(--orange);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;line-height:1.5}
+.modes{display:flex;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--line)}
+.modebtn{border:1px solid transparent;border-bottom:none;background:none;padding:10px 18px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px 10px 0 0;margin-bottom:-1px;min-height:44px}
+.modebtn[aria-pressed="true"]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.dateinp{border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:6px 10px;font:inherit;color:var(--text)}
+.datq{border-top:1px solid var(--line);margin-top:6px}
+.maseg{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:6px;font-size:13px;color:var(--muted)}
+.badge.dev{color:var(--blue)}
+.dlg-back{position:fixed;inset:0;background:rgba(15,20,28,.45);z-index:60;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--raised);border:1px solid var(--line);border-radius:14px;max-width:440px;width:100%;padding:20px 22px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.dlg p{margin:0 0 16px;color:var(--ink)}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--raised)}
+.btn.danger{border-color:var(--orange);color:var(--orange)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -229,7 +245,7 @@ body.drawer-open{overflow:hidden}
   <header class="top">
     <div>
       <h1>Delegations-Check live</h1>
-      <p class="sub">Wie weit lässt sich diese Aufgabe delegieren? Ändern Sie eine Einschätzung und sehen Sie, wie sich die Stufe verschiebt. Grundlage ist das Maturitätsmodell V0.2.</p>
+      <p class="sub">Wie weit lässt sich diese Aufgabe delegieren? Ändern Sie eine Einschätzung und sehen Sie, wie sich die Stufe verschiebt. Grundlage ist das Maturitätsmodell V0.2. Vorschläge für V0.3 sind mit <span class="v3">V0.3</span> markiert.</p>
     </div>
     <div class="toptools">
       <label class="switch"><input type="checkbox" id="showAll"> Alle Erklärungen einblenden</label>
@@ -238,6 +254,11 @@ body.drawer-open{overflow:hidden}
     </div>
   </header>
 
+  <nav class="modes" aria-label="Bereiche">
+    <button type="button" class="modebtn" data-mode="check" aria-pressed="true">Delegations-Check</button>
+    <button type="button" class="modebtn" data-mode="interviews" aria-pressed="false">Interviews</button>
+  </nav>
+  <div id="viewCheck">
   <details class="intro" id="intro" open>
     <summary>So funktioniert der Check</summary>
     <ol>
@@ -268,13 +289,15 @@ body.drawer-open{overflow:hidden}
         <div class="q"><div class="lbl">Folgen eines Fehlers<small>Sicherheit, Recht, Finanzen, Reputation zählen als hoch</small></div><div class="seg" id="folgen"></div></div>
         <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" id="korr"></div></div>
         <label class="check"><input type="checkbox" id="neu"><span>Aufgabe ist für die Organisation neu<small>senkt die Obergrenze um eine Stufe</small></span></label>
-        <label class="check"><input type="checkbox" id="rot"><span>Verantwortung ist rechtlich nicht übertragbar<small>rote Linie: höchstens Stufe 3</small></span></label>
+        <label class="check"><input type="checkbox" id="rot"><span>Verantwortung ist rechtlich nicht übertragbar oder der Bereich ist stark reguliert<small>rote Linie: höchstens Stufe 3</small></span></label>
+        <label class="check"><input type="checkbox" id="fkRecht"><span>Die Führungskraft darf diese Entscheidung selbst nicht abschliessend treffen <span class="v3">V0.3</span><small>Vorschlag: höchstens Stufe 2, Frage an die nächsthöhere Stelle bringen</small></span></label>
         <label class="check"><input type="checkbox" id="wissen"><span>Das nötige Wissen liegt bei der Person<small>Untergrenze: mindestens Stufe 2</small></span></label>
       </div>
 
       <div class="panel">
         <h2 id="h-reife">Teil 3 · Delegationsreife</h2>
         <p class="hint" id="h-engpass" style="margin-bottom:10px">Band pro Teilaspekt. Der schwächste Teilaspekt begrenzt die Stufe.</p>
+        <label class="check" id="vollformLbl"><input type="checkbox" id="vollform"><span>Vollform: Die Person schätzt alle Teilaspekte ebenfalls ein<small>Gerechnet wird mit dem Wert der Führungskraft. Abweichungen werden markiert.</small></span></label>
         <div id="aspects"></div>
       </div>
 
@@ -282,12 +305,15 @@ body.drawer-open{overflow:hidden}
         <h2>Verlauf und Begleitung</h2>
         <label class="check"><input type="checkbox" id="bewaehrt"><span>Die tiefere Stufe im Band hat sich bewährt<small>Bandregel: erst dann gilt die höhere Stufe des Bandes (2 statt 1, 5 statt 4)</small></span></label>
         <label class="check"><input type="checkbox" id="kap"><span>Die Führungskraft hat in den nächsten Wochen Zeit für die Begleitung<small>Kapazität wirkt im Entwicklungspfad, nicht als Engpass</small></span></label>
+        <label class="check"><input type="checkbox" id="maZeit"><span>Die Person hat Zeit für die höhere Stufe <span class="v3">V0.3</span><small>wirkt wie die Kapazität im Entwicklungspfad, nicht als Engpass</small></span></label>
+        <label class="check"><input type="checkbox" id="staerkenPass"><span>Die Aufgabe passt zu den Stärken der Person <span class="v3">V0.3</span><small>Hinweis im Entwicklungspfad: Hier lohnt sich eine höhere Stufe besonders</small></span></label>
+        <div class="q datq"><label class="lbl" for="naechste">Nächste Einschätzung<small>fester Termin, zusätzlich bei Anlass</small></label><input type="date" id="naechste" class="dateinp"></div>
       </div>
 
       <div class="panel variants">
         <h2>Offene Entscheide zum Ausprobieren</h2>
         <p class="hint">Diese Varianten sind nicht Teil von V0.2. Sie zeigen, was ein Entscheid der Gruppe am Ergebnis ändern würde.</p>
-        <label class="check"><input type="checkbox" id="vStaerken"><span>Einsatz von Stärken als eigene Dimension<small>zusätzlicher Teilaspekt, der ebenfalls zum Engpass werden kann (van Woerkom &amp; Meyers, 2015)</small></span></label>
+        <label class="check"><input type="checkbox" id="vStaerken"><span>Einsatz von Stärken als eigene Dimension<small>zusätzlicher Teilaspekt, der ebenfalls zum Engpass werden kann (van Woerkom et al., 2024)</small></span></label>
         <label class="check"><input type="checkbox" id="vAusgleich"><span>Ausgleich durch Vertrauen<small>Liegt Vertrauen im Band 4–5, zählen Kompetenz und Motivation im Band 3 wie Band 4–5</small></span></label>
       </div>
     </section>
@@ -318,6 +344,8 @@ body.drawer-open{overflow:hidden}
       </div>
     </section>
   </main>
+  </div>
+  <div id="viewInterviews" hidden></div>
 
   <section class="panel sources" id="quellen" aria-labelledby="h-quellen">
     <h2 id="h-quellen">Quellen</h2>
@@ -325,7 +353,7 @@ body.drawer-open{overflow:hidden}
     <ol id="srcList"></ol>
   </section>
 
-  <footer>Heuristisches Orientierungsmodell, kein validiertes Instrument. Zahlen der Risikotabelle, Engpassprinzip, Bandregel und Verhaltensanker sind Designentscheidungen der Lerngruppe 2 und werden in den Interviews geprüft. Änderungen werden nur in diesem Browser gespeichert.</footer>
+  <footer>Heuristisches Orientierungsmodell, kein validiertes Instrument. Mit <span class="v3">V0.3</span> markierte Elemente sind Vorschläge, über die die Gruppe noch entscheidet. Zahlen der Risikotabelle, Engpassprinzip, Bandregel und Verhaltensanker sind Designentscheidungen der Lerngruppe 2 und werden in den Interviews geprüft. Änderungen werden nur in diesem Browser gespeichert.</footer>
 </div>
 
 <div class="drawer-backdrop" id="dBack" hidden></div>
@@ -348,8 +376,8 @@ const STUFEN = [
 ];
 const DETAILS = [
   null,
-  {who:'Die Führungskraft', akv:'Nur die Aufgabe', ctrl:'Enge Vorgaben und Zwischenkontrollen', instr:'Aufgabenbeschreibung, Checkliste', raci:'Person: I · Führungskraft: R + A', note:'Passt zu neuen Aufgaben, neuen Personen oder sehr hohen Folgen.'},
-  {who:'Die Führungskraft, auf Basis von Optionen der Person', akv:'Aufgabe und Analyse', ctrl:'Die Führungskraft wählt aus und begründet ihren Entscheid', instr:'Aufgabenbeschreibung mit Entscheidungskriterien', raci:'Person: C · Führungskraft: R + A', note:'Sinnvoll, wenn das Wissen bei der Person liegt, die Folgen aber einen Entscheid der Führungskraft verlangen.'},
+  {who:'Die Führungskraft', akv:'Nur die Aufgabe', ctrl:'Enge Vorgaben und Zwischenkontrollen', instr:'Aufgabenbeschreibung, Checkliste', raci:'Person: I · Führungskraft: R + A', note:'Passt zu neuen Aufgaben, neuen Personen oder sehr hohen Folgen. Im engeren Sinn ist das noch keine Delegation, sondern ein Auftrag (Yukl & Fu, 1999); das Modell versteht Delegation als Kontinuum.'},
+  {who:'Die Führungskraft, auf Basis von Optionen der Person', akv:'Aufgabe und Analyse', ctrl:'Die Führungskraft wählt aus und begründet ihren Entscheid', instr:'Aufgabenbeschreibung mit Entscheidungskriterien', raci:'Person: C · Führungskraft: R + A', note:'Sinnvoll, wenn das Wissen bei der Person liegt, die Folgen aber einen Entscheid der Führungskraft verlangen. Im engeren Sinn ist das Konsultation, noch keine Delegation (Yukl & Fu, 1999).'},
   {who:'Die Person, die Führungskraft kann ein Veto einlegen', akv:'Aufgabe und Entscheidungsbefugnis unter Vorbehalt', ctrl:'Freigabe vor der Umsetzung', instr:'Kompetenzbeschreibung, RACI-Matrix', raci:'Person: R · Führungskraft: A', note:'Bei hohem Zeitdruck vermeiden, weil die Freigabe Zeit kostet.'},
   {who:'Die Person', akv:'Aufgabe, Befugnis und Umsetzungsverantwortung', ctrl:'Information im Nachgang, vereinbarte Checkpoints', instr:'Kompetenz- und Verantwortungsbeschreibung, RACI-Matrix', raci:'Person: R + A · Führungskraft: I', note:'Die Grenzen, etwa Beträge oder Ausnahmen, müssen vorab klar vereinbart sein.'},
   {who:'Die Person, inklusive Ergebnis', akv:'Aufgabe, Befugnis und Verantwortung vollständig, inklusive Ergebnisverantwortung', ctrl:'Ergebnisreview und Zielvereinbarung', instr:'Stellen- oder Rollenbeschreibung, Verantwortungsbeschreibung', raci:'Person: R + A · Führungskraft: I über das Ergebnisreview', note:'Nicht automatisch das Ziel, hohe Delegation kann auch belasten (Cheong et al., 2016). Die Verantwortung für die Wahl der Stufe bleibt bei der Führungskraft.'}
@@ -357,7 +385,7 @@ const DETAILS = [
 const BANDS = [['a','1–2'],['b','3'],['c','4–5']];
 const ASPECTS = [
   {id:'komp', dim:'Mitarbeitende', name:'Kompetenz der Person',
-   anchors:['Fragt bei den meisten Arbeitsschritten nach und schliesst nur mit Anleitung korrekt ab.','Erledigt Standardfälle selbständig und meldet Ausnahmen, bevor sie oder er handelt.','Erkennt Ausnahmen selbst, löst sie begründet und meldet sich an vereinbarten Grenzen.'],
+   anchors:['Fragt bei den meisten Arbeitsschritten nach und schliesst nur mit Anleitung korrekt ab.','Erledigt Standardfälle selbständig und meldet Ausnahmen, bevor sie oder er handelt.','Erkennt Ausnahmen selbst, löst sie begründet und meldet sich an vereinbarten Grenzen. Hat Vergleichbares bereits erfolgreich erledigt.'],
    measure:'Eine Stufe tiefer einsteigen und Fälle gemeinsam auswerten. Mit gut korrigierbaren Fällen beginnen, gezielt zu den Ausnahmen schulen.', src:'Eigene Setzung; zu Anlaufkosten vgl. Lorinkova et al. (2013)'},
   {id:'mot', dim:'Mitarbeitende', name:'Motivation',
    anchors:['Übernimmt Aufgaben, gibt Entscheidungen aber an die Führungskraft zurück.','Bringt eigene Lösungsvorschläge und holt vor der Umsetzung Bestätigung ein.','Entscheidet im vereinbarten Rahmen und steht bei Fehlern dazu.'],
@@ -366,17 +394,17 @@ const ASPECTS = [
    anchors:['Prüft Zwischenergebnisse ungefragt und korrigiert Details.','Will die Lösung vor der Umsetzung sehen, verzichtet auf Detailkorrekturen.','Lässt andere Lösungswege zu und greift nur an vereinbarten Grenzen ein.'],
    measure:'Mit leicht korrigierbaren Aufgaben beginnen. Feste Checkpoints statt ungeplantem Nachschauen. Erfahrungen mit Kolleginnen und Kollegen reflektieren.', src:'Eigene Setzung, in den Interviews prüfen'},
   {id:'steuer', dim:'Führungskraft', name:'Steuerung',
-   anchors:['Gibt die Arbeitsschritte vor.','Formuliert Ziel, Kriterien und wann eine Freigabe nötig ist.','Vereinbart Ziel, Grenzen und Checkpoints und gibt Rückmeldung zum Ergebnis.'],
+   anchors:['Gibt die Arbeitsschritte vor.','Formuliert Ziel, Kriterien und wann eine Freigabe nötig ist.','Vereinbart Ziel, Grenzen und Checkpoints, gibt Rückmeldung zum Ergebnis und hat Rückmeldungen so vereinbart, dass sie die Arbeit überblickt.'],
    measure:'Delegationsgespräch mit festen Bestandteilen: Ziel, Grenzen, Checkpoints, Art der Rückmeldung.', src:'Locke & Latham (2002)'},
   {id:'vertr', dim:'Beziehung', name:'Vertrauen',
-   anchors:['Zusagen werden nicht verlässlich eingehalten, Probleme werden verschwiegen.','Zusagen werden eingehalten, die Führungskraft traut der Person die Aufgabe fachlich zu.','Probleme werden offen angesprochen. Beide gehen davon aus, dass die andere Seite im gemeinsamen Interesse handelt.'],
+   anchors:['Zusagen werden nicht verlässlich eingehalten, Probleme werden verschwiegen.','Zusagen werden eingehalten, die Führungskraft traut der Person die Aufgabe fachlich zu.','Probleme werden offen angesprochen. Beide gehen davon aus, dass die andere Seite im gemeinsamen Interesse handelt. Die Zusammenarbeit besteht schon länger.'],
    measure:'Zusagen konsequent einhalten, Informationen offen teilen, Fehler gemeinsam auswerten.', src:'Mayer et al. (1995)'},
   {id:'org', dim:'Organisation', name:'Klarheit und Kultur',
    anchors:['Niemand kann sagen, wer bei dieser Aufgabe entscheiden darf. Fehler führen zur Suche nach Schuldigen.','Befugnisse sind mündlich geklärt, Fehler werden besprochen.','Befugnisse sind schriftlich festgehalten und bekannt. Fehler werden ausgewertet, um Abläufe zu verbessern.'],
-   measure:'Befugnisse schriftlich festhalten (Kompetenzbeschreibung, RACI), wenn nötig an die nächsthöhere Stelle eskalieren. Diesen Engpass kann die Führungskraft oft nicht allein beheben.', src:'Edmondson (1999); Schreyögg & Geiger (2016)'},
+   measure:'Befugnisse schriftlich festhalten (Kompetenzbeschreibung, RACI), wenn nötig an die nächsthöhere Stelle eskalieren. Diesen Engpass kann die Führungskraft oft nicht allein beheben.', src:'Edmondson (1999); Schreyögg & Geiger (2016); van Triest & Williams (2024)'},
   {id:'staerken', dim:'Variante', name:'Einsatz von Stärken', variant:true,
    anchors:['Die Aufgabe nutzt kaum Stärken der Person.','Die Aufgabe nutzt einzelne Stärken der Person.','Die Aufgabe passt klar zu den Stärken der Person.'],
-   measure:'Aufgabe so zuschneiden, dass sie an die Stärken der Person anknüpft, oder eine Person mit passenden Stärken wählen.', src:'van Woerkom & Meyers (2015); Anker sind ein Vorschlag'}
+   measure:'Aufgabe so zuschneiden, dass sie an die Stärken der Person anknüpft, oder eine Person mit passenden Stärken wählen.', src:'van Woerkom et al. (2024); Anker sind ein Vorschlag'}
 ];
 const TABLE = {gering:{leicht:5,schwer:4}, mittel:{leicht:4,schwer:3}, hoch:{leicht:3,schwer:2}};
 
@@ -447,7 +475,7 @@ function renderCases(){
   const add = document.createElement('button');
   add.type='button'; add.className='case-btn add'; add.textContent='+ Neuer Fall';
   add.addEventListener('click',()=>{
-    const c = {id:'c'+Date.now(), name:'Eigener Fall', desc:'', folgen:'mittel', korr:'leicht', neu:false, rot:false, wissen:false, bewaehrt:false, kap:true,
+    const c = {id:'c'+Date.now(), name:'Eigener Fall', desc:'', folgen:'mittel', korr:'leicht', neu:false, rot:false, fkRecht:false, wissen:false, bewaehrt:false, kap:true, maZeit:true, staerkenPass:false, vollform:false, naechste:'', bandsMA:{},
       bands:{komp:'b',mot:'b',bereit:'b',steuer:'b',vertr:'b',org:'b',staerken:'b'}};
     store.cases.push(c); store.current=c.id; save(); renderAll();
     document.getElementById('caseName').select();
@@ -461,7 +489,8 @@ function renderInputs(){
   document.getElementById('caseDesc').value = c.desc;
   segment(document.getElementById('folgen'),'folgen',[['gering','gering'],['mittel','mittel'],['hoch','hoch']],c.folgen,v=>{c.folgen=v;changed();});
   segment(document.getElementById('korr'),'korr',[['leicht','leicht'],['schwer','schwer']],c.korr,v=>{c.korr=v;changed();});
-  ['neu','rot','wissen','bewaehrt','kap'].forEach(k=>{document.getElementById(k).checked=!!c[k];});
+  CHECKS.forEach(k=>{document.getElementById(k).checked = DEFAULT_TRUE.includes(k) ? c[k]!==false : !!c[k];});
+  document.getElementById('naechste').value = c.naechste || '';
   document.getElementById('vStaerken').checked = store.variants.staerken;
   document.getElementById('vAusgleich').checked = store.variants.ausgleich;
 
@@ -471,7 +500,7 @@ function renderInputs(){
     if(a.dim!==lastDim){const d=document.createElement('p'); d.className='dimname'; d.textContent = a.variant ? 'Variante: Stärken' : a.dim; box.append(d); lastDim=a.dim;}
     const wrap = document.createElement('div'); wrap.className='aspect'; wrap.id='asp-'+a.id;
     const q = document.createElement('div'); q.className='q';
-    const lbl = document.createElement('div'); lbl.className='lbl'; lbl.innerHTML = '<span></span><span class="badge" hidden>Engpass</span>';
+    const lbl = document.createElement('div'); lbl.className='lbl'; lbl.innerHTML = '<span></span><span class="badge" hidden>Engpass</span><span class="badge dev" hidden>Abweichung</span>';
     lbl.firstChild.textContent = a.name;
     attachInfo(lbl, a.id, null, lbl.querySelector('.badge'));
     const seg = document.createElement('div'); seg.className='seg';
@@ -479,20 +508,30 @@ function renderInputs(){
     segment(seg,'b-'+a.id,BANDS,c.bands[a.id]||'b',v=>{c.bands[a.id]=v;changed();});
     q.append(lbl,seg);
     const an = document.createElement('p'); an.className='anchor';
-    wrap.append(q,an); box.append(wrap);
+    wrap.append(q,an);
+    if(c.vollform){
+      c.bandsMA = c.bandsMA || {};
+      const ms = document.createElement('div'); ms.className='maseg';
+      const ml = document.createElement('span'); ml.textContent='Sicht der Person';
+      const sg = document.createElement('div'); sg.className='seg'; sg.setAttribute('aria-label', a.name+', Sicht der Person');
+      segment(sg,'m-'+a.id,BANDS,c.bandsMA[a.id]||c.bands[a.id]||'b',v=>{c.bandsMA[a.id]=v;changed();});
+      ms.append(ml,sg); wrap.append(ms);
+    }
+    box.append(wrap);
     placeBox(a.id, an);
   });
 }
 
 function bandStufe(b,bew){return b==='a' ? (bew?2:1) : b==='b' ? 3 : (bew?5:4);}
 
-function compute(c){
-  const v = store.variants, trail=[];
+function compute(c, vars){
+  const v = vars || store.variants, trail=[];
   let t = TABLE[c.folgen][c.korr];
-  trail.push({t:`Folgen ${c.folgen}, ${c.korr} korrigierbar: Obergrenze aus der Aufgabe ist Stufe ${t}.`});
+  trail.push({t:`Folgen ${c.folgen}, ${c.korr} korrigierbar: Die Aufgabe erlaubt höchstens Stufe ${t}.`});
   if(c.neu){ const o=t; t=Math.max(1,t-1); trail.push({t:`Die Aufgabe ist für die Organisation neu: Obergrenze sinkt von ${o} auf ${t}.`}); }
-  if(c.rot && t>3){ trail.push({t:`Rote Linie: Verantwortung ist nicht übertragbar, Obergrenze sinkt auf 3.`}); t=3; }
-  else if(c.rot){ trail.push({t:`Rote Linie gilt, die Obergrenze liegt bereits bei höchstens 3.`}); }
+  if(c.rot){ if(t>3){ trail.push({t:'Rote Linie: Verantwortung ist nicht übertragbar oder der Bereich stark reguliert, Obergrenze sinkt auf 3.'}); t=3; } else trail.push({t:'Rote Linie gilt, die Obergrenze liegt bereits bei höchstens 3.'}); }
+  let fkLimit = false;
+  if(c.fkRecht){ if(t>2){ trail.push({t:'Die Führungskraft darf selbst nicht abschliessend entscheiden (Vorschlag V0.3): Obergrenze sinkt auf 2.'}); t=2; fkLimit=true; } else trail.push({t:'Die Führungskraft darf selbst nicht abschliessend entscheiden; die Obergrenze liegt bereits bei höchstens 2.'}); }
 
   const active = ASPECTS.filter(a=>!a.variant || v.staerken);
   const eff = {}, notes=[];
@@ -505,23 +544,26 @@ function compute(c){
   const vals = active.map(a=>({a, s:bandStufe(eff[a.id], c.bewaehrt)}));
   const r = Math.min(...vals.map(x=>x.s));
   const weakest = vals.filter(x=>x.s===r).map(x=>x.a);
-  const bandTxt = BANDS.find(b=>b[0]===eff[weakest[0].id])[1];
-  trail.push({t:`Delegationsreife: Der schwächste Teilaspekt (${weakest.map(a=>a.name).join(', ')}, Band ${bandTxt}) ergibt Stufe ${r}${c.bewaehrt?' (tiefere Stufe hat sich bewährt)':' nach der Bandregel'}.`});
+  const band = BANDS.find(b=>b[0]===eff[weakest[0].id])[1];
+  const why = c.bewaehrt?', weil sich die tiefere Stufe bewährt hat':' nach der Bandregel';
+  if(weakest.length===active.length) trail.push({t:`Delegationsreife: Alle Teilaspekte liegen im Band ${band}. Das ergibt Stufe ${r}${why}.`});
+  else trail.push({t:`Delegationsreife: Am schwächsten ist ${weakest.map(a=>a.name).join(', ')} (Band ${band}). Das ergibt Stufe ${r}${why}.`});
 
   let res = Math.min(t,r);
-  trail.push({t:`Es gilt die tiefere der beiden Obergrenzen: Stufe ${res}.`, key:true});
-  let floor = c.wissen ? 2 : null, floorUsed=false;
+  const floor = c.wissen ? 2 : null;
+  let floorUsed = false;
+  trail.push({t:`Es gilt die tiefere der beiden Obergrenzen: Stufe ${res}.`, key: !(floor && res<floor)});
   if(floor && res<floor){
-    floorUsed=true;
-    trail.push({t: t<floor ? `Konflikt: Die Untergrenze liegt über der Obergrenze der Aufgabe. Es gilt Stufe 2, die Führungskraft entscheidet auf Basis der Optionen der Person.` : `Das Wissen liegt bei der Person: Die Untergrenze hebt auf Stufe 2.`, key:true});
-    res=floor;
+    floorUsed = true;
+    trail.push({t: t<floor ? 'Konflikt: Die Untergrenze liegt über der Obergrenze der Aufgabe. Es gilt Stufe 2, die Führungskraft entscheidet auf Basis der Optionen der Person.' : 'Das Wissen liegt bei der Person: Die Untergrenze hebt auf Stufe 2.', key:true});
+    res = floor;
   }
   let limiter;
   if(floorUsed) limiter='floor';
   else if(t<r) limiter='task';
   else if(r<t) limiter='reife';
   else limiter='both';
-  return {t, r, res, floor, floorUsed, weakest, eff, limiter, active};
+  return {t, r, res, floor, floorUsed, weakest, eff, limiter, active, trail, fkLimit};
 }
 
 function renderResult(){
@@ -539,6 +581,8 @@ function renderResult(){
     const isE = x.weakest.includes(a) && x.r <= x.t && x.weakest.length < x.active.length;
     w.classList.toggle('engpass', isE);
     w.querySelector('.badge').hidden = !isE;
+    const dv = w.querySelector('.badge.dev');
+    if(dv) dv.hidden = !(c.vollform && c.bandsMA && c.bandsMA[a.id] && c.bandsMA[a.id]!==(c.bands[a.id]||'b'));
   });
 
   // Treppe
@@ -587,27 +631,7 @@ function renderResult(){
   if(typeof renderInstruments==='function') renderInstruments();
 }
 
-function buildTrail(c){
-  // compute liefert die Herleitung; hier ein zweiter Durchlauf, damit die Liste unabhängig bleibt
-  const v = store.variants, trail=[];
-  let t = TABLE[c.folgen][c.korr];
-  trail.push({t:`Folgen ${c.folgen}, ${c.korr} korrigierbar: Die Aufgabe erlaubt höchstens Stufe ${t}.`});
-  if(c.neu){ const o=t; t=Math.max(1,t-1); trail.push({t:`Die Aufgabe ist für die Organisation neu: Obergrenze sinkt von ${o} auf ${t}.`}); }
-  if(c.rot){ if(t>3){trail.push({t:'Rote Linie: Verantwortung ist rechtlich nicht übertragbar, Obergrenze sinkt auf 3.'}); t=3;} else trail.push({t:'Rote Linie gilt, die Obergrenze liegt bereits bei höchstens 3.'}); }
-  const x = compute(c);
-  const raised = x.active.filter(a=>(c.bands[a.id]||'b')!==x.eff[a.id]).map(a=>a.name);
-  if(raised.length) trail.push({t:`Variante Ausgleich: Hohes Vertrauen hebt ${raised.join(' und ')} von Band 3 auf Band 4–5.`});
-  const band = BANDS.find(b=>b[0]===x.eff[x.weakest[0].id])[1];
-  const why = c.bewaehrt?', weil sich die tiefere Stufe bewährt hat':' nach der Bandregel';
-  if(x.weakest.length===x.active.length) trail.push({t:`Delegationsreife: Alle Teilaspekte liegen im Band ${band}. Das ergibt Stufe ${x.r}${why}.`});
-  else trail.push({t:`Delegationsreife: Am schwächsten ist ${x.weakest.map(a=>a.name).join(', ')} (Band ${band}). Das ergibt Stufe ${x.r}${why}.`});
-  const m = Math.min(x.t,x.r);
-  trail.push({t:`Es gilt die tiefere der beiden Obergrenzen: Stufe ${m}.`, key:!x.floorUsed});
-  if(x.floorUsed){
-    trail.push({t: x.t<2 ? 'Konflikt: Die Untergrenze liegt über der Obergrenze der Aufgabe. Es gilt Stufe 2, die Führungskraft entscheidet auf Basis der Optionen der Person.' : 'Das Wissen liegt bei der Person: Die Untergrenze hebt auf Stufe 2.', key:true});
-  }
-  return trail;
-}
+function buildTrail(c){ return compute(c).trail; }
 
 function renderPath(c,x){
   const p = document.getElementById('path'); p.innerHTML='';
@@ -617,7 +641,9 @@ function renderPath(c,x){
   const target = x.res+1;
   add(`Ziel ist <b>Stufe ${target} · ${STUFEN[target].name}</b>. Erhöht wird immer nur um eine Stufe.`);
   if(target > x.t){
-    add('Die Aufgabe selbst begrenzt. Eine höhere Stufe ist erst möglich, wenn sich das Aufgabenprofil ändert, zum Beispiel weil Fehler besser korrigierbar werden oder eine Betragsgrenze den Rahmen enger fasst.','measure');
+    if(x.fkLimit) add('<b>Die Führungskraft selbst begrenzt:</b> Sie darf diese Entscheidung nicht abschliessend treffen. Klären, ob die nächsthöhere Stelle ihr die Befugnis überträgt. Erst dann kann sie weiter delegieren.<br><span class="src">van Triest &amp; Williams (2024); Vorschlag V0.3</span>','measure');
+    else add('Die Aufgabe selbst begrenzt. Eine höhere Stufe ist erst möglich, wenn sich das Aufgabenprofil ändert, zum Beispiel weil Fehler besser korrigierbar werden oder eine Betragsgrenze den Rahmen enger fasst.','measure');
+    pathExtras(c, add);
     return;
   }
   const need = x.active.filter(a=>bandStufe(x.eff[a.id], c.bewaehrt) < target);
@@ -626,7 +652,17 @@ function renderPath(c,x){
   } else {
     add(`Alle Teilaspekte tragen Stufe ${target}, sobald sich Stufe ${x.res} bewährt hat. Haken bei «tiefere Stufe hat sich bewährt» setzen, um das zu zeigen.`,'measure');
   }
-  add(c.kap ? 'Die Führungskraft hat Zeit für die Begleitung. Termin für die neue Einschätzung festlegen.' : '<b>Kapazität fehlt:</b> Den Wechsel bewusst verschieben, statt ohne Begleitung zu erhöhen.');
+  add(c.kap ? 'Die Führungskraft hat Zeit für die Begleitung.' : '<b>Kapazität fehlt:</b> Den Wechsel bewusst verschieben, statt ohne Begleitung zu erhöhen.');
+  if(c.maZeit===false) add('<b>Die Person hat keine Zeit:</b> Nicht erhöhen, solange sie ausgelastet ist. Zuerst andere Aufgaben entlasten.<br><span class="src">Cheong et al. (2016); Vorschlag V0.3</span>','measure');
+  if(c.staerkenPass) add('Die Aufgabe passt zu den Stärken der Person. Hier lohnt sich eine höhere Stufe besonders.<br><span class="src">van Woerkom et al. (2024); Vorschlag V0.3</span>');
+  pathExtras(c, add);
+}
+function pathExtras(c, add){
+  if(c.vollform && c.bandsMA){
+    const lower = ['komp','mot'].filter(k=>c.bandsMA[k] && BANDS.findIndex(b=>b[0]===c.bandsMA[k]) < BANDS.findIndex(b=>b[0]===(c.bands[k]||'b')));
+    if(lower.length) add(`<b>Vor einer Erhöhung klären:</b> Die Person schätzt ${lower.map(k=>k==='komp'?'ihre Kompetenz':'ihre Motivation').join(' und ')} tiefer ein als die Führungskraft.`,'measure');
+  }
+  add(c.naechste ? `Nächste Einschätzung: <b>${new Date(c.naechste+'T12:00').toLocaleDateString('de-CH')}</b>, zusätzlich bei Anlass (gravierender Fehler, Rollenwechsel, veränderte Aufgabe).` : 'Termin für die nächste Einschätzung festlegen (links unter «Verlauf und Begleitung»).');
 }
 
 let pinned = null, currentRes = 1;
@@ -673,19 +709,40 @@ function renderAll(){ renderCases(); renderInputs(); renderResult(); }
 
 document.getElementById('caseName').addEventListener('input',e=>{cur().name=e.target.value; save(); renderCases();});
 document.getElementById('caseDesc').addEventListener('input',e=>{cur().desc=e.target.value; save();});
-['neu','rot','wissen','bewaehrt','kap'].forEach(k=>document.getElementById(k).addEventListener('change',e=>{cur()[k]=e.target.checked; changed();}));
+const CHECKS = ['neu','rot','fkRecht','wissen','bewaehrt','kap','maZeit','staerkenPass'];
+const DEFAULT_TRUE = ['kap','maZeit'];
+CHECKS.forEach(k=>document.getElementById(k).addEventListener('change',e=>{cur()[k]=e.target.checked; changed();}));
+document.getElementById('vollform').addEventListener('change',e=>{cur().vollform=e.target.checked; save(); renderInputs(); renderResult();});
+document.getElementById('naechste').addEventListener('change',e=>{cur().naechste=e.target.value; changed();});
 document.getElementById('vStaerken').addEventListener('change',e=>{store.variants.staerken=e.target.checked; save(); renderInputs(); renderResult();});
 document.getElementById('vAusgleich').addEventListener('change',e=>{store.variants.ausgleich=e.target.checked; changed();});
 document.getElementById('dupCase').addEventListener('click',()=>{const c=clone(cur()); c.id='c'+Date.now(); c.name=c.name+' (Kopie)'; store.cases.push(c); store.current=c.id; save(); renderAll();});
 document.getElementById('delCase').addEventListener('click',()=>{
   if(store.cases.length<2){ document.getElementById('status').textContent='Der letzte Fall kann nicht gelöscht werden'; return; }
-  if(!confirm(`Fall «${cur().name}» löschen?`)) return;
-  store.cases = store.cases.filter(c=>c.id!==store.current); store.current = store.cases[0].id; save(); renderAll();
+  askConfirm(`Fall «${cur().name}» löschen?`, 'Löschen').then(ok=>{ if(!ok) return;
+  store.cases = store.cases.filter(c=>c.id!==store.current); store.current = store.cases[0].id; save(); renderAll(); });
 });
 document.getElementById('resetAll').addEventListener('click',()=>{
-  if(!confirm('Alle Fälle auf die Beispiele zurücksetzen? Eigene Fälle und Änderungen gehen verloren.')) return;
-  store = defaults(); save(); renderAll();
+  askConfirm('Alle Fälle auf die Beispiele zurücksetzen? Eigene Fälle und Änderungen gehen verloren.', 'Zurücksetzen').then(ok=>{ if(!ok) return;
+  store = defaults(); save(); renderAll(); });
 });
+// ---------- Bestätigungsdialog (confirm ist im Artefakt gesperrt) ----------
+function askConfirm(msg, okLabel){
+  return new Promise(resolve=>{
+    const back = document.createElement('div'); back.className='dlg-back';
+    const d = document.createElement('div'); d.className='dlg'; d.setAttribute('role','alertdialog'); d.setAttribute('aria-modal','true');
+    const p = document.createElement('p'); p.textContent = msg;
+    const row = document.createElement('div'); row.className='row';
+    const no = document.createElement('button'); no.type='button'; no.className='btn'; no.textContent='Abbrechen';
+    const yes = document.createElement('button'); yes.type='button'; yes.className='btn danger'; yes.textContent=okLabel||'OK';
+    const done = v=>{ back.remove(); document.removeEventListener('keydown',kd); resolve(v); };
+    const kd = e=>{ if(e.key==='Escape') done(false); };
+    no.onclick=()=>done(false); yes.onclick=()=>done(true); back.onclick=e=>{ if(e.target===back) done(false); };
+    document.addEventListener('keydown',kd);
+    row.append(no,yes); d.append(p,row); back.append(d); document.body.append(back); no.focus();
+  });
+}
+
 // ---------- Quellen ----------
 const SRC = {
   tannenbaum:{short:'Tannenbaum & Schmidt (1958)', kind:'Konzeptioneller Fachartikel',
@@ -727,6 +784,19 @@ const SRC = {
   fleenor:{short:'Fleenor et al. (2010)', kind:'Literaturübersicht', doi:'10.1016/j.leaqua.2010.10.006',
     apa:'Fleenor, J. W., Smither, J. W., Atwater, L. E., Braddy, P. W., & Sturm, R. E. (2010). Self–other rating agreement in leadership: A review. <i>The Leadership Quarterly, 21</i>(6), 1005–1034.',
     q:'Self-other rating agreement in leadership a review'},
+  triest:{short:'van Triest & Williams (2024)', kind:'Befragungsstudie (Querschnitt)', doi:'10.1016/j.emj.2022.08.007',
+    oa:'https://pure.uva.nl/ws/files/207768594/1-s2.0-S0263237322001141-main.pdf',
+    apa:'van Triest, S., & Williams, C. (2024). Following the chain of command? How managers balance benefits and risks in granting autonomy to employees. <i>European Management Journal, 42</i>(1), 89–97.',
+    q:'Following the chain of command How managers balance benefits and risks in granting autonomy to employees'},
+  woerkom24:{short:'van Woerkom et al. (2024)', kind:'Längsschnittbefragung (drei Messzeitpunkte)', doi:'10.1016/j.jvb.2024.104044',
+    apa:'van Woerkom, M., Bauwens, R., Gürbüz, S., & Brouwers, E. (2024). Enhancing person-job fit: Who needs a strengths-based leader to fit their job? <i>Journal of Vocational Behavior</i>, Artikel 104044. (Jahrgang vor der Abgabe ergänzen)',
+    q:'Enhancing person-job fit Who needs a strengths-based leader to fit their job'},
+  hoffmann:{short:'Hoffmann & Pfister (2019)', kind:'Lehrbuchkapitel',  doi:'10.1007/978-3-662-55810-2_15',
+    apa:'Hoffmann, C., & Pfister, A. (2019). Führen mit Zielen. In E. Lippmann, A. Pfister & U. Jörg (Hrsg.), <i>Handbuch Angewandte Psychologie für Führungskräfte</i> (5. Aufl., S. 675–724). Springer.',
+    q:'Hoffmann Pfister Führen mit Zielen Handbuch Angewandte Psychologie für Führungskräfte'},
+  leana:{short:'Leana (1986)', kind:'Feldstudie',
+    apa:'Leana, C. R. (1986). Predictors and consequences of delegation. <i>Academy of Management Journal, 29</i>(4), 754–774.',
+    q:'Leana Predictors and consequences of delegation'},
   woerkom:{short:'van Woerkom & Meyers (2015)', kind:'Befragungsstudie', doi:'10.1002/hrm.21623',
     apa:'van Woerkom, M., & Meyers, M. C. (2015). My strengths count! Effects of a strengths-based psychological climate on positive affect and job performance. <i>Human Resource Management, 54</i>(1), 81–103.',
     q:'My strengths count strengths-based psychological climate positive affect job performance'}
@@ -753,7 +823,7 @@ function renderSources(){
 const BASIS = {Studie:'Studie', Konzept:'Konzept', Designentscheid:'Designentscheid', Variante:'Variante'};
 const INFO = {
   stufe:{t:'Delegationsstufe', what:'Wie viel an die Person übertragen wird, von Stufe 1 «Ausführen» bis Stufe 5 «volle Verantwortung».', how:'Das Ergebnis des Checks ist immer eine Stufe. Gesucht ist die passende Stufe, nicht die höchste.',
-    basis:[{type:'Konzept', note:'Die Stufen verdichten das Kontinuum von sieben Führungsverhalten.', refs:['tannenbaum']},{type:'Designentscheid', note:'Die Verdichtung auf fünf Stufen hat die Lerngruppe festgelegt.'}]},
+    basis:[{type:'Konzept', note:'Die Stufen verdichten das Kontinuum von sieben Führungsverhalten.', refs:['tannenbaum']},{type:'Studie', note:'Yukl und Fu unterscheiden Konsultation (Führungskraft entscheidet) von Delegation (Entscheid geht über). Stufe 1 und 2 sind im engeren Sinn Auftrag und Konsultation, die Stufen 3 bis 5 Delegation.', refs:['yuklfu']},{type:'Designentscheid', note:'Die Verdichtung auf fünf Stufen hat die Lerngruppe festgelegt.'}]},
   aufgabe:{t:'Aufgabenprofil', what:'Merkmale der Aufgabe selbst, unabhängig davon, wer sie übernimmt.', how:'Daraus ergibt sich, wie weit die Aufgabe höchstens delegiert werden kann (Obergrenze) und ob eine Mindeststufe gilt (Untergrenze).',
     basis:[{type:'Konzept', note:'Angelehnt an die Situationsmerkmale im Entscheidungsmodell von Vroom.', refs:['vroom']},{type:'Konzept', note:'Mayer et al. beschreiben die Übertragung von Verantwortung als Risiko, das eingegangen wird, wenn das Vertrauen das wahrgenommene Risiko übersteigt. Unser Modell vergleicht entsprechend die Delegationsreife mit dem Aufgabenprofil.', refs:['mayer']}]},
   folgen:{t:'Folgen eines Fehlers', what:'Wie schwer wiegt es, wenn bei dieser Aufgabe etwas schiefgeht? Als hoch gelten Folgen für Sicherheit, Recht, Finanzen oder den Ruf der Organisation.', how:'Je höher die Folgen, desto tiefer die Obergrenze.',
@@ -762,8 +832,16 @@ const INFO = {
     basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, angelehnt an Vroom.', refs:['vroom']}]},
   neu:{t:'Neu für die Organisation', what:'Gibt es mit der Aufgabe noch keine Erfahrung, fehlen Vorbilder und Kriterien, an denen sich die Person orientieren kann.', how:'Die Obergrenze sinkt um eine Stufe. Ob die Aufgabe für die Person neu ist, gehört dagegen zur Kompetenz der Person.',
     basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, in den Interviews zu prüfen.'}]},
-  rot:{t:'Rote Linie', what:'Manche Verantwortung kann nicht übertragen werden, etwa gesetzliche Aufsichts- oder Unterschriftspflichten.', how:'Dann behält die Führungskraft die Freigabe: höchstens Stufe 3.',
-    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe. Grundlage ist der Grundsatz, dass Aufgabe, Befugnis und Verantwortung zusammenpassen müssen.', refs:['schreyogg']}]},
+  rot:{t:'Rote Linie', what:'Manche Verantwortung kann nicht übertragen werden, etwa gesetzliche Aufsichts- oder Unterschriftspflichten. Ähnlich wirken stark regulierte Bereiche.', how:'Dann behält die Führungskraft die Freigabe: höchstens Stufe 3.',
+    basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe. Grundlage ist der Grundsatz, dass Aufgabe, Befugnis und Verantwortung zusammenpassen müssen.', refs:['schreyogg']},{type:'Studie', note:'In stark regulierten Bereichen hatten Mitarbeitende weniger Autonomie. Führungskräfte behalten zudem vertrauliche und rollenzentrale Aufgaben.', refs:['triest','yuklfu']}]},
+  fkRecht:{t:'Entscheidungsrechte der Führungskraft', what:'Eine Führungskraft kann nur übertragen, was sie selbst entscheiden darf. Muss sie selbst eine Freigabe einholen, kann die Person höchstens Optionen erarbeiten.', how:'Vorschlag für V0.3: Die Obergrenze sinkt auf Stufe 2. Im Entwicklungspfad steht dann, die Frage an die nächsthöhere Stelle zu bringen.',
+    basis:[{type:'Studie', note:'Führungskräfte, die selbst viele Entscheidungsrechte erhalten, geben mehr an ihre Mitarbeitenden weiter; das war der stärkste Zusammenhang der Befragung.', refs:['triest']},{type:'Designentscheid', note:'Dass daraus höchstens Stufe 2 folgt, ist ein Vorschlag. Die Gruppe entscheidet, ob das so ins Modell kommt.'}]},
+  maZeit:{t:'Zeit der Person', what:'Eine höhere Stufe braucht auch auf Seiten der Person Zeit, sich einzuarbeiten und Verantwortung wahrzunehmen.', how:'Fehlt die Zeit, wird nicht erhöht. Wie die Kapazität der Führungskraft wirkt das auf den Zeitpunkt, nicht auf die Stufe.',
+    basis:[{type:'Studie', note:'Ermächtigung kann belasten und die Anspannung erhöhen.', refs:['cheong']},{type:'Konzept', note:'Zum Kongruenzprinzip gehört auch die Zeit.', refs:['hoffmann']}]},
+  staerkenPass:{t:'Stärkenpassung', what:'Passt die Aufgabe zu dem, was die Person besonders gut kann und gern tut?', how:'Kein Engpass, sondern ein Hinweis bei der Wahl, wo sich eine höhere Stufe am meisten lohnt.',
+    basis:[{type:'Studie', note:'Stärkenorientierte Führung hängt mit besserer Passung zwischen Person und Stelle zusammen. Ob stärkenpassende Delegation die Leistung ursächlich verbessert, ist offen.', refs:['woerkom24']},{type:'Designentscheid', note:'Vorschlag V0.3 aus Kapitel 2.4. Die Variante «Stärken als eigene Dimension» bleibt zum Ausprobieren.'}]},
+  vollform:{t:'Vollform', what:'Führungskraft und Person schätzen alle Teilaspekte getrennt ein und besprechen Abweichungen.', how:'Gerechnet wird mit dem Wert der Führungskraft, weil sie die Führungsverantwortung trägt. Schätzt die Person ihre Kompetenz oder Motivation tiefer ein, vor einer Erhöhung klären.',
+    basis:[{type:'Studie', note:'Selbst- und Fremdeinschätzungen in der Führung stimmen oft nur schwach überein.', refs:['fleenor']},{type:'Designentscheid', note:'Die Regel bei Abweichungen ist eine Setzung der Lerngruppe.'}]},
   wissen:{t:'Wissen bei der Person', what:'Weiss die Person mehr über die Sache als die Führungskraft, wäre ein Entscheid ohne sie schlechter informiert.', how:'Die Person wird deshalb mindestens einbezogen: Untergrenze Stufe 2.',
     basis:[{type:'Konzept', note:'Im Entscheidungsmodell von Vroom scheiden Entscheide ohne Einbezug aus, wenn der Führungskraft Informationen fehlen.', refs:['vroom']}]},
   reife:{t:'Delegationsreife', what:'Wie gut die Voraussetzungen für Delegation in genau dieser Konstellation erfüllt sind: bei der Person, bei der Führungskraft, in der Beziehung und in der Organisation.', how:'Jeder Teilaspekt wird einem von drei Bändern zugeordnet. Die kurzen Beschreibungen unter den Knöpfen helfen bei der Wahl.',
@@ -771,25 +849,25 @@ const INFO = {
   engpass:{t:'Engpassprinzip', what:'Die schwächste Voraussetzung bestimmt, wie weit delegiert werden kann, so wie die schwächste Stelle einer Kette über ihre Belastbarkeit entscheidet.', how:'Der tiefste Teilaspekt begrenzt die Stufe und wird als «Engpass» markiert.',
     basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe. Studien zeigen, dass Kompetenz und Beziehungsqualität jeweils eigenständig mit Delegation zusammenhängen. Ob der schwächste Faktor begrenzt oder ob sich Faktoren ausgleichen, haben sie nicht geprüft.', refs:['yuklfu']}]},
   komp:{t:'Kompetenz der Person', what:'Kann die Person die Aufgabe fachlich? Gemeint ist die Fähigkeit, nicht die Befugnis.', how:'Führungskräfte delegieren mehr an Personen, die sie für kompetent halten.',
-    basis:[{type:'Studie', note:'Zusammenhang zwischen wahrgenommener Kompetenz und Delegation.', refs:['yuklfu']},{type:'Designentscheid', note:'Die Beschreibungen der Bänder sind vorläufig.'}]},
+    basis:[{type:'Studie', note:'Zusammenhang zwischen wahrgenommener Kompetenz und Delegation; Teams mit guter bisheriger Leistung erhielten mehr Freiraum.', refs:['yuklfu','triest']},{type:'Designentscheid', note:'Die Beschreibungen der Bänder sind vorläufig.'}]},
   mot:{t:'Motivation', what:'Will die Person Verantwortung übernehmen und für Ergebnisse einstehen?', how:'Mehr Spielraum wirkt im Durchschnitt positiv, kann aber belasten, wenn die Person ihn nicht will oder überlastet ist.',
     basis:[{type:'Studie', note:'Metaanalyse zu positiven Effekten und Studie zu Belastungseffekten.', refs:['lee','cheong']}]},
   bereit:{t:'Bereitschaft abzugeben', what:'Kann die Führungskraft loslassen? Wer Zwischenergebnisse ständig prüft, delegiert faktisch weniger als vereinbart.', how:'Diese Dimension macht sichtbar, dass auch die Führungskraft selbst der Engpass sein kann.',
     basis:[{type:'Studie', note:'Führungskräfte erleben Delegation unterschiedlich, was beeinflusst, wie viel sie abgeben.', refs:['akinola']},{type:'Designentscheid', note:'Die Beschreibungen der Bänder sind eine Setzung der Lerngruppe.'}]},
   steuer:{t:'Steuerung', what:'Führt die Führungskraft über Ziele und vereinbarte Grenzen statt über einzelne Arbeitsschritte?', how:'Höhere Stufen setzen voraus, dass Ziel, Grenzen und Rückmeldung klar vereinbart sind.',
-    basis:[{type:'Studie', note:'Klare Ziele und Rückmeldung verbessern die Leistung.', refs:['locke']}]},
+    basis:[{type:'Studie', note:'Klare Ziele und Rückmeldung verbessern die Leistung.', refs:['locke']},{type:'Studie', note:'War die Arbeit für die Führungskraft schwer zu überblicken, wurde weniger delegiert. Vereinbarte Rückmeldungen machen sie überblickbar.', refs:['triest']}]},
   vertr:{t:'Vertrauen', what:'Traut die Führungskraft der Person zu, fähig, wohlwollend und integer im gemeinsamen Interesse zu handeln?', how:'Ohne Vertrauen wird kaum delegiert, auch bei hoher Kompetenz.',
-    basis:[{type:'Konzept', note:'Vertrauen aus Fähigkeit, Wohlwollen und Integrität.', refs:['mayer']},{type:'Studie', note:'Beziehungsqualität hängt mit Delegation zusammen.', refs:['yuklfu']}]},
+    basis:[{type:'Konzept', note:'Vertrauen aus Fähigkeit, Wohlwollen und Integrität.', refs:['mayer']},{type:'Studie', note:'Beziehungsqualität und die Dauer der Zusammenarbeit hängen mit Delegation zusammen.', refs:['yuklfu']}]},
   org:{t:'Klarheit und Kultur', what:'Ist geregelt, wer bei dieser Aufgabe entscheiden darf, und wird mit Fehlern konstruktiv umgegangen?', how:'Ohne geklärte Befugnisse kann auch eine fähige Person nicht wirklich entscheiden. Diesen Engpass kann die Führungskraft oft nicht allein beheben.',
-    basis:[{type:'Studie', note:'Teams, in denen man Fehler ohne Angst ansprechen kann, lernen mehr.', refs:['edmondson']},{type:'Konzept', note:'Aufgabe, Befugnis und Verantwortung sollen zusammenpassen.', refs:['schreyogg']}]},
+    basis:[{type:'Studie', note:'Teams, in denen man Fehler ohne Angst ansprechen kann, lernen mehr.', refs:['edmondson']},{type:'Konzept', note:'Aufgabe, Befugnis und Verantwortung sollen zusammenpassen.', refs:['schreyogg']},{type:'Studie', note:'Führungskräfte geben eher Verantwortung ab, wenn ihre eigenen Vorgesetzten das vorleben.', refs:['triest']}]},
   staerken:{t:'Einsatz von Stärken', what:'Passt die Aufgabe zu dem, was die Person besonders gut kann und gerne tut?', how:'In dieser Variante kann auch der Einsatz von Stärken zum Engpass werden.',
-    basis:[{type:'Studie', note:'Ein Klima, das den Einsatz von Stärken fördert, hängt mit besserer Leistung zusammen.', refs:['woerkom']},{type:'Variante', note:'Ob Stärken eine eigene Dimension werden, entscheidet die Gruppe. Die Beschreibungen der Bänder sind ein Vorschlag.'}]},
+    basis:[{type:'Studie', note:'Stärkenorientierte Führung hängt mit besserer Passung zwischen Person und Stelle zusammen; ein stärkenorientiertes Klima mit besserer Leistung.', refs:['woerkom24','woerkom']},{type:'Variante', note:'Ob Stärken eine eigene Dimension werden, entscheidet die Gruppe. Die Beschreibungen der Bänder sind ein Vorschlag.'}]},
   bewaehrt:{t:'Bandregel', what:'Zwei Bänder umfassen je zwei Stufen. Zuerst gilt die tiefere; die höhere erst, wenn sich die tiefere bewährt hat.', how:'So wird nie eine Stufe übersprungen.',
-    basis:[{type:'Designentscheid', note:'Die Regel ist eine Setzung der Lerngruppe und nicht empirisch geprüft.'},{type:'Studie', note:'In einem Laborexperiment kostete mehr Autonomie anfangs Leistung und zahlte sich später aus. Die Autoren warnen aber davor, zu lange eng zu führen.', refs:['lorinkova']}]},
+    basis:[{type:'Designentscheid', note:'Die Regel ist eine Setzung der Lerngruppe und nicht empirisch geprüft.'},{type:'Studie', note:'Gegenargument: In einem Laborexperiment kostete mehr Autonomie anfangs Leistung und zahlte sich später aus. Die Autoren warnen davor, erst eng zu führen und später umzustellen. Die Bandregel ist deshalb umstritten, eine gute Frage für die Interviews.', refs:['lorinkova']}]},
   kap:{t:'Kapazität der Führungskraft', what:'Der Wechsel auf eine höhere Stufe braucht anfangs Begleitung und damit Zeit.', how:'Kapazität begrenzt nicht die Stufe, sondern den Zeitpunkt der Erhöhung.',
     basis:[{type:'Designentscheid', note:'Setzung der Lerngruppe, gestützt auf den Befund, dass mehr Autonomie anfangs Leistung kostet und sich erst über die Zeit auszahlt.', refs:['lorinkova']}]},
   vStaerken:{t:'Variante Stärken', what:'Fügt den Einsatz von Stärken als zusätzlichen Teilaspekt hinzu.', how:'Zeigt, ob sich Ergebnisse ändern, wenn Stärken eine eigene Dimension werden.',
-    basis:[{type:'Variante', note:'Offener Entscheid der Gruppe.', refs:['woerkom']}]},
+    basis:[{type:'Variante', note:'Offener Entscheid der Gruppe. Empfehlung aus Kapitel 2: kein Engpass, sondern Hinweis im Entwicklungspfad.', refs:['woerkom24']}]},
   vAusgleich:{t:'Variante Ausgleich durch Vertrauen', what:'Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', how:'Im Modell V0.2 gilt das nicht; dort begrenzt immer der schwächste Teilaspekt. Die Variante zeigt, was eine Ausnahme bewirken würde.',
     basis:[{type:'Variante', note:'Offener Entscheid der Gruppe, eine gute Frage für die Interviews.'}]},
   grenzen:{t:'Grenzen in der Treppe', what:'Die gestrichelte Linie zeigt, wie weit die Aufgabe es erlaubt, die orange Linie, wie weit die Voraussetzungen tragen. Es gilt die tiefere. Die gepunktete Linie ist die Untergrenze.', how:'Orange hinterlegte Stufen wären von der Aufgabe her möglich, scheitern aber an den Voraussetzungen.',
@@ -824,7 +902,7 @@ function setupStaticInfo(){
   attachInfo(h('h-aufgabe'),'aufgabe',h('h-aufgabe'));
   const qF = h('folgen').closest('.q'); attachInfo(qF.querySelector('.lbl'),'folgen',qF, qF.querySelector('.lbl small'));
   const qK = h('korr').closest('.q'); attachInfo(qK.querySelector('.lbl'),'korr',qK);
-  ['neu','rot','wissen','bewaehrt','kap','vStaerken','vAusgleich'].forEach(k=>{
+  ['neu','rot','fkRecht','wissen','bewaehrt','kap','maZeit','staerkenPass','vollform','vStaerken','vAusgleich'].forEach(k=>{
     const lab = h(k).closest('label'); const span = lab.querySelector('span');
     attachInfo(span, k, lab, span.querySelector('small'));
   });
@@ -928,6 +1006,18 @@ document.addEventListener('click',e=>{
 // full = Zusammenfassung auf Basis des Volltexts; short = nur Abstract, Verlags- oder Sekundärangaben
 const SUM_DATE = '19.11.2026';
 const SUM = {
+  triest:{status:'short', basisText:'Abstract und Verlagsangaben (04.12.2026); der Volltext ist frei zugänglich und vor dem Zitieren zu lesen', evid:'3 · Befragungsstudie (Querschnitt)',
+    glance:'Befragung von 215 Führungskräften in Dienstleistungsfirmen: Wie viel Autonomie sie ihren Mitarbeitenden geben, hängt am stärksten davon ab, wie viele Entscheidungsrechte sie selbst von oben erhalten. Dazu kommen häufige Ausnahmen in der Arbeit, Spezialwissen der Mitarbeitenden und wie gut die Führungskraft die Arbeit überblicken kann.',
+    known:'Ausgangspunkt ist die organisationsökonomische Sicht, nach der Spezialwissen der Mitarbeitenden und die Überwachungsmöglichkeiten der Führungskraft bestimmen, wie viel delegiert wird. Die Autoren zeigen zusätzlich, dass Führungskräfte sich am Vorbild ihrer Vorgesetzten orientieren («chain of command»). In stark regulierten Bereichen erhalten Mitarbeitende weniger Autonomie. Erfasst ist nur die Sicht der Führungskräfte.',
+    relShort:'Grundlage der Vorschläge V0.3: eigene Entscheidungsrechte der Führungskraft als Obergrenze, «stark reguliert» bei der roten Linie, Überblickbarkeit im Anker «Steuerung», bisherige Leistung im Anker «Kompetenz». Stützt zudem empirisch die Untergrenze aus der Informationslage. Bericht: Kap. 2.2, Kap. 4.'},
+  woerkom24:{status:'short', basisText:'Abstract (04.12.2026); Volltext nicht eingesehen', evid:'3 · Längsschnittbefragung',
+    glance:'Drei Befragungswellen im Abstand von zwei Monaten mit 308 Beschäftigten in den Niederlanden: Stärkenorientierte Führung hängt damit zusammen, dass Mitarbeitende ihre Stärken einsetzen und dadurch besser zu ihrer Stelle passen.',
+    known:'Untersucht werden beide Seiten der Passung: ob die Stelle den Bedürfnissen der Person entspricht und ob die Person den Anforderungen gewachsen ist. Hohe Autonomie zusammen mit einer proaktiven Persönlichkeit kann fehlende stärkenorientierte Führung teilweise ausgleichen.',
+    relShort:'Stützt die Stärkenpassung als Hinweis im Entwicklungspfad (Vorschlag V0.3). Ursächliche Wirkung auf die Leistung ist offen, deshalb kein Engpass. Bericht: Kap. 2.4, Kap. 4.'},
+  hoffmann:{status:'short', basisText:'Verlagsangaben und Inhaltsverzeichnis; Kapitel nicht eingesehen', evid:'5 · Lehrbuchkapitel',
+    glance:'Kapitel «Führen mit Zielen» im Handbuch Angewandte Psychologie für Führungskräfte (ZHAW/IAP), mit einem Abschnitt zu Delegation (S. 711–722): Auftragserteilung und Delegation, was delegiert werden kann, Prozess der Delegation, Chancen und Gefahren.',
+    known:'Im Bericht verwendet für Begriff, Kongruenzprinzip, Delegationsprozess in sechs Schritten und Hemmnisse bei der Führungskraft.',
+    relShort:'Normative Praxisliteratur, keine Studie. Im Bericht als solche kennzeichnen und wo möglich durch Studien stützen (z. B. Cheong et al., 2016; Locke & Latham, 2002).'},
   yuklfu:{status:'full', basisText:'frei zugängliche Fassung bei CORE (Seitenzahlen der Zeitschrift)', evid:'3 · Querschnittstudie mit Daten aus zwei Quellen',
     glance:'Befragung von 87 Führungskräften und rund 390 ihrer Mitarbeitenden in 15 Organisationen, ergänzt durch Interviews und Fokusgruppen. Führungskräfte delegieren mehr an Mitarbeitende, die sie für kompetent halten, mit denen sie länger zusammenarbeiten, die selbst eine Führungsfunktion haben und mit denen sie eine gute Austauschbeziehung (LMX) pflegen. Die Beziehungsqualität war der stärkste einzelne Faktor.',
     about:'Die Studie fragt, wovon es abhängt, wie stark eine Führungskraft an eine bestimmte Person delegiert oder sie konsultiert. Delegation heisst hier, dass Entscheidungsbefugnis an die Person übergeht; bei Konsultation holt die Führungskraft Ideen ein, entscheidet aber selbst (S. 219–220). Die Autoren wollten die Befunde von Leana (1986), die nur Vorgesetzte in der Schadenbearbeitung einer Versicherung untersucht hatte, mit einer breiteren Stichprobe prüfen (S. 220–221). Theoretische Grundlagen sind die Leader-Member-Exchange-Theorie, also die Qualität der Austauschbeziehung zwischen Führungskraft und Person, und das normative Entscheidungsmodell von Vroom und Yetton (S. 220).',
@@ -1103,7 +1193,11 @@ const IMP = {
   locke:['Ergänzend','Einzige Quelle zur Dimension «Steuerung». Wird wichtig, falls die Steuerung im Bericht ausführlicher behandelt wird.'],
   fleenor:['Ergänzend','Begründet die Vollform der Einschätzung.'],
   schreyogg:['Ergänzend','Begriffliche Grundlage für das AKV-Prüfraster und das Kongruenzprinzip.'],
-  woerkom:['Ergänzend','Nur für die offene Variante «Stärken». Wird wichtig, falls die Gruppe Stärken als Dimension aufnimmt.']
+  woerkom:['Ergänzend','Untersucht das Stärkenklima in Organisationen, nicht die Passung einer Aufgabe. Im Bericht durch van Woerkom et al. (2024) ersetzt.'],
+  triest:['Zentral','Stärkster Befund zu Delegation in Kapitel 2: eigene Entscheidungsrechte der Führungskraft, Spezialwissen, Ausnahmen, Überblickbarkeit. Grundlage der Vorschläge V0.3.'],
+  woerkom24:['Ergänzend','Quelle in Kapitel 2.4 zur Stärkenorientierung. Grundlage für die Stärkenpassung im Entwicklungspfad und die Variante «Stärken».'],
+  hoffmann:['Ergänzend','Lehrbuchkapitel: Kongruenzprinzip, Delegationsprozess, Hemmnisse. Normativ, keine Studie.'],
+  leana:['Wichtig','Frühe Feldstudie zu Bedingungen von Delegation; Ausgangspunkt für Yukl & Fu (1999).']
 };
 function impTag(k){ const i=IMP[k]; return i ? `<span class="ilvl lvl${IMP_LEVELS.indexOf(i[0])}">${i[0]}</span>` : ''; }
 
@@ -1181,6 +1275,7 @@ function goToInfo(key){
   closeDrawer();
   if(key==='instr'){ document.getElementById('instrPanel').scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if(key==='staerken' && !infoRegistry.staerken){ key='vStaerken'; }
+  if(typeof setMode==='function') setMode('check');
   const r = infoRegistry[key]; if(!r) return;
   r.box.classList.add('open'); r.btn.setAttribute('aria-expanded','true');
   r.box.scrollIntoView({behavior:'smooth', block:'center'});
@@ -1202,6 +1297,597 @@ renderSources();
 setupStaticInfo();
 if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderResult);
 renderAll();
+</script>
+<style>
+.erg{display:inline-block;font-size:11px;font-weight:700;color:var(--blue);border:1px dashed var(--blue);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px;line-height:1.5}
+.ivnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:20px 0 12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.ivnav .sp{flex:1}
+.ivwrap{max-width:920px}
+.ivempty{max-width:70ch}
+.ivempty ol{padding-left:22px}
+.ivhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px}
+.ivhead label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.ivhead input,.ivhead select,.ivsel{border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;color:var(--ink);min-height:44px}
+.ivrole{font-family:'EB Garamond',Georgia,serif;font-size:30px;font-weight:600;color:var(--ink);margin:0 0 10px}
+.ivactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.privacy{font-size:13px;color:var(--orange);margin:10px 0 0}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--orange-soft);color:var(--ink);cursor:pointer}
+.consent.ok{background:var(--blue-faint)}
+.consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.ivbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ivclock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);min-width:64px}
+.pill{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink);min-height:36px;font-variant-numeric:tabular-nums}
+.pill i{position:absolute;left:0;top:0;bottom:0;background:var(--blue-soft);z-index:0;font-style:normal}
+.pill i.over{background:var(--orange-soft)}
+.pill span{position:relative;z-index:1}
+.pill[aria-pressed="true"]{border-color:var(--blue);font-weight:700}
+.marknote{display:flex;gap:6px;align-items:center;width:100%}
+.marknote input{flex:1;border:1px solid var(--blue);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;background:var(--raised);color:var(--ink)}
+fieldset.ivbody{border:none;margin:0;padding:0;min-width:0}
+fieldset.ivbody:disabled{opacity:.45}
+.ivsec{margin-top:16px}
+.ivsec h2{font-family:'EB Garamond',Georgia,serif;font-size:26px;font-weight:600;margin-bottom:6px}
+.ivsec .min{font-size:14px;color:var(--muted);font-weight:400;font-family:'Public Sans',Arial,sans-serif}
+.script{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:10px 0;color:var(--text)}
+.script p{margin:0 0 8px}
+.instr{font-size:14px;color:var(--muted);margin:8px 0}
+.qcard{border-top:1px solid var(--line);padding:14px 0}
+.qcard:first-of-type{border-top:none}
+.qtext{font-weight:700;color:var(--ink);margin:0 0 8px}
+.qtext .qid{display:inline-block;min-width:30px;color:var(--blue)}
+.ivta{width:100%;min-height:84px;border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;color:var(--text);resize:vertical}
+.probes{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.probes label{display:flex;gap:10px;align-items:flex-start;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text)}
+.probes label:hover{background:var(--blue-faint)}
+.probes input{width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex:none}
+.probes input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.probes b{color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer;font-size:15px}
+.chk input{width:18px;height:18px;margin-top:3px;accent-color:var(--blue);flex:none}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.mini h3{font-size:16px;margin:0 0 8px}
+.mini .q{grid-template-columns:minmax(140px,1fr) auto}
+.mini .anchor{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.mini .sub3{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 2px}
+.seg.wide span{min-width:40px;padding:6px 10px}
+.mres{margin-top:12px;border-left:4px solid var(--blue);background:var(--blue-faint);border-radius:0 10px 10px 0;padding:12px 14px}
+.mres .big2{font-family:'EB Garamond',Georgia,serif;font-size:30px;font-weight:600;color:var(--blue)}
+.mres p{margin:4px 0}
+.gridq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin:10px 0}
+.gridq .ivsel{min-height:40px;padding:6px 8px;font-size:15px}
+.marks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.marks li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.marks input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:15px;background:var(--raised);color:var(--ink);min-width:0}
+.marks .t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.marks .pt{color:var(--muted)}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.cmp th{background:var(--surface);color:var(--ink)}
+.ivmsg{font-size:14px;color:var(--muted);min-height:20px;margin:8px 0 0}
+@media (max-width:600px){.mini .q{grid-template-columns:1fr}.marks li{grid-template-columns:auto minmax(0,1fr) auto}.marks .pt{display:none}}
+</style>
+<script>
+(function(){
+/* ---------- Interviewleitfäden (Entwurf V2 vom 04.12.2026, mit Ergänzungen) ---------- */
+const OPT_ERF = ['unter 2 Jahre','2–5 Jahre','6–10 Jahre','über 10 Jahre'];
+const OPT_TEAM = ['2–5','6–10','11–20','über 20'];
+const OPT_BRANCHE = ['Öffentliche Verwaltung','Banken, Versicherungen, Finanzen','Industrie, Produktion, Bau','Gesundheit, Soziales','Informatik, Telekommunikation','Handel, Dienstleistungen','Bildung, Forschung','Andere'];
+const OPT_GROESSE = ['1–49','50–249','250–999','1000 und mehr'];
+const SCRIPT_INTRO = (alltag)=>[
+  'Vielen Dank, dass Sie sich Zeit nehmen. Wir sind eine Lerngruppe im CAS Führungskompetenz entwickeln an der FHNW und untersuchen, wie Delegation in der Praxis gelingt. Dazu haben wir ein Modell entwickelt, das Führungskräften helfen soll zu entscheiden, wie weit sie eine bestimmte Aufgabe an eine bestimmte Person übertragen können.',
+  `Das Gespräch hat zwei Teile: Zuerst bitte ich Sie, von konkreten Situationen aus Ihrem ${alltag} zu erzählen. Danach zeige ich Ihnen unser Modell und möchte Ihre ehrliche Einschätzung dazu hören – auch Kritik ist ausdrücklich erwünscht. Es gibt keine richtigen oder falschen Antworten.`,
+  'Ich würde das Gespräch gern aufnehmen, damit ich nichts Wichtiges verliere. Die Aufnahme wird nach der Protokollierung gelöscht, alle Angaben werden anonymisiert, und Sie können jederzeit abbrechen oder eine Frage auslassen.'];
+const SCRIPT_B = 'Unser Modell geht davon aus, dass es nicht «delegieren oder nicht» gibt, sondern fünf Stufen – vom Ausführen nach Vorgaben bis zur vollen Verantwortung fürs Ergebnis. Welche Stufe passt, hängt erstens von der Aufgabe ab, also davon, wie gravierend und wie korrigierbar ein Fehler wäre. Zweitens hängt es von der Delegationsreife ab: von der Person, der Führungskraft, dem Vertrauen zwischen beiden und der Organisation. Der schwächste Punkt bestimmt die mögliche Stufe. Ich würde gern mit Ihnen schauen, ob das zu Ihren Erfahrungen passt.';
+const SCRIPT_END = 'Vielen Dank für das Gespräch. Wir werten alle Interviews anonymisiert aus und überarbeiten damit unser Modell. Wenn Sie möchten, schicke ich Ihnen im Frühling eine kurze Zusammenfassung der Ergebnisse.';
+const P = (l,t,add)=>({l,t,add:!!add});
+
+const GUIDE = {
+ FK:{
+  title:'Interview mit einer Führungsperson', alltag:'Führungsalltag',
+  stich:[
+    {k:'ebene', l:'Funktion / Führungsebene', o:['Teamleitung','Abteilungsleitung, mittleres Kader','Bereichsleitung, oberes Kader','Geschäftsleitung','Andere']},
+    {k:'erfahrung', l:'Führungserfahrung', o:OPT_ERF},
+    {k:'team', l:'Direkt unterstellte Mitarbeitende', o:OPT_TEAM},
+    {k:'branche', l:'Branche', o:OPT_BRANCHE},
+    {k:'groesse', l:'Grösse der Organisation (Mitarbeitende)', o:OPT_GROESSE},
+    {k:'spielraum', l:'Eigener Entscheidungsspielraum', o:['gering','mittel','gross']}],
+  A:[
+   {id:'A1', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Sie eine Aufgabe an eine Mitarbeiterin oder einen Mitarbeiter übertragen haben und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
+     P('Aufgabe','Worum ging es genau? Was hätte im schlimmsten Fall schiefgehen können, und wie leicht wäre ein Fehler zu korrigieren gewesen? Wer wusste mehr über die Aufgabe – Sie oder die Person? Gab es Zeitdruck?'),
+     P('Umfang','Was durfte die Person selbst entscheiden? Wo mussten Sie zustimmen oder wollten informiert werden? Wer war am Ende für das Ergebnis verantwortlich?'),
+     P('Person','Warum gerade diese Person? Was brachte sie mit – fachlich und von der Motivation her?'),
+     P('Stärken','Inwiefern passte die Aufgabe zu dem, was die Person besonders gut kann oder gern macht? Woran haben Sie das gemerkt? Hat das das Ergebnis beeinflusst?'),
+     P('Sie selbst','Wie haben Sie Auftrag und Erwartungen geklärt? Wie haben Sie begleitet oder kontrolliert? Was fiel Ihnen beim Abgeben leicht, was schwer?'),
+     P('Vertrauen','Welche Rolle hat Ihr Vertrauen in die Person gespielt? Worauf beruhte es?'),
+     P('Organisation','Was hat im Umfeld geholfen – zum Beispiel klar geregelte Befugnisse, Ihr eigener Spielraum, das Vorbild Ihrer Vorgesetzten oder der Umgang mit Fehlern?'),
+     P('Ergebnis','Was hat die Delegation gebracht – für Sie, für die Person, für die Arbeit?')]},
+   {id:'A2', q:'Denken Sie jetzt an eine Situation, in der eine Delegation nicht gut gelungen ist – oder in der Sie bewusst nicht delegiert haben, obwohl es möglich gewesen wäre. Was ist da passiert?', p:[
+     P('Ursache','Was genau hat nicht funktioniert? Woran lag es aus Ihrer Sicht – an der Aufgabe, an der Person, an Ihnen, an der Zusammenarbeit oder an den Rahmenbedingungen?'),
+     P('Umfang','War es eher zu viel oder zu wenig Verantwortung für die Person?'),
+     P('Stärken','Passte die Aufgabe zu den Stärken der Person?'),
+     P('Bremsen','Was hat Sie gebremst, mehr abzugeben – zum Beispiel Zeit, Perfektionismus, Sorge um das Ergebnis oder Angst vor Kontrollverlust?'),
+     P('Lernen','Was hätte es gebraucht, damit es gelingt? Was würden Sie heute anders machen?')]},
+   {id:'A3', q:'Gibt es Aufgaben, die Sie grundsätzlich nicht delegieren? Warum nicht?', p:[]}],
+  B:[
+   {id:'B1', q:'Wenn Sie den gelungenen Fall aus Teil A anschauen: Auf welcher Stufe lag die Delegation damals?', check:true, p:[
+     P('Durchgehen','Gemeinsam kurz durchgehen: Welche Obergrenze ergibt sich aus der Aufgabe? Welcher Teilaspekt der Delegationsreife wäre der Engpass gewesen? Welche Stufe würde das Modell also empfehlen?')]},
+   {id:'B2', q:'Passt das Ergebnis des Modells zu Ihrer Erfahrung? Wo nicht – und warum?', p:[
+     P('Fall A2','Hätte das Modell geholfen, das Problem früher zu erkennen?')]},
+   {id:'B3', q:'Was ist an dem Modell unklar oder schwer verständlich?', rate:true, p:[
+     P('Begriffe','Delegationsstufe, Delegationsreife, Engpass'),
+     P('Obergrenzen','Tabelle der Obergrenzen'),
+     P('Stufen','Abgrenzung der Stufen 3, 4 und 5')]},
+   {id:'B4', q:'Fehlt etwas, das in Ihren Fällen wichtig war? Ist etwas überflüssig?', pos:true, p:[
+     P('Engpass','Leuchtet Ihnen ein, dass der schwächste Punkt die Stufe begrenzt?'),
+     P('Stärken','Sollte der Einsatz von Stärken im Modell ausdrücklich vorkommen – oder genügt es, wenn er bei der Einschätzung der Person mitberücksichtigt wird?'),
+     P('Ausgleich','Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', true),
+     P('Eigene Befugnis','Sollte das Modell berücksichtigen, ob Sie selbst über die Aufgabe entscheiden dürfen?', true)]},
+   {id:'B5', q:'Würden Sie ein solches Modell in Ihrem Führungsalltag nutzen? In welchen Situationen – und was müsste anders sein, damit Sie es tun?', p:[
+     P('Gemeinsam','Wäre es für Sie sinnvoll, die Einschätzung gemeinsam mit der Person zu machen statt allein?'),
+     P('Aufwand','Wie viel Aufwand wäre für Sie vertretbar?')]}],
+  C:[
+   {id:'C1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
+   {id:'C2', q:'Wenn Sie einer Kollegin oder einem Kollegen einen einzigen Tipp zum Delegieren geben müssten – welcher wäre das?', p:[]}]
+ },
+ MA:{
+  title:'Interview mit einer Mitarbeiterin oder einem Mitarbeiter', alltag:'Arbeitsalltag',
+  stich:[
+    {k:'funktion', l:'Funktion', o:['Fachfunktion','Projekt- oder Fachleitung ohne Führung','Stellvertretende Leitung','Andere']},
+    {k:'erfahrung', l:'Berufserfahrung in der aktuellen Funktion', o:OPT_ERF},
+    {k:'team', l:'Teamgrösse', o:OPT_TEAM},
+    {k:'branche', l:'Branche', o:OPT_BRANCHE},
+    {k:'groesse', l:'Grösse der Organisation (Mitarbeitende)', o:OPT_GROESSE}],
+  A:[
+   {id:'A1', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Ihnen Ihre Führungsperson eine Aufgabe oder Verantwortung übertragen hat und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
+     P('Aufgabe','Worum ging es genau? Was hätte schiefgehen können, und wie leicht wäre ein Fehler zu korrigieren gewesen? Wer wusste mehr über die Aufgabe – Sie oder Ihre Führungsperson?'),
+     P('Umfang','Was durften Sie selbst entscheiden? Wo mussten Sie nachfragen oder informieren? Wer war am Ende für das Ergebnis verantwortlich?'),
+     P('Sie selbst','Warum, glauben Sie, wurden gerade Sie ausgewählt? Wollten Sie die Aufgabe übernehmen?'),
+     P('Stärken','Inwiefern passte die Aufgabe zu dem, was Sie besonders gut können oder gern machen? Wusste Ihre Führungsperson davon?'),
+     P('Führungsperson','Wie wurden Auftrag und Erwartungen geklärt? Wie hat Ihre Führungsperson Sie begleitet oder kontrolliert? Wie haben Sie das erlebt – zu eng, passend, zu locker?'),
+     P('Vertrauen','Woran haben Sie gemerkt, dass Ihnen vertraut wird – oder nicht?'),
+     P('Organisation','Was hat geholfen – zum Beispiel klar geregelte Befugnisse, Zugang zu Informationen und Ressourcen oder der Umgang mit Fehlern im Betrieb?'),
+     P('Ergebnis','Was hat Ihnen das gebracht – zum Beispiel neue Fähigkeiten, Selbstvertrauen, Motivation?')]},
+   {id:'A2', q:'Denken Sie jetzt an eine Situation, in der eine Übertragung nicht gut funktioniert hat – oder in der Sie gern mehr Verantwortung übernommen hätten, aber nicht durften. Was ist da passiert?', p:[
+     P('Ursache','Was genau hat nicht funktioniert? Woran lag es aus Ihrer Sicht – an der Aufgabe, an Ihnen, an Ihrer Führungsperson, an der Zusammenarbeit oder an den Rahmenbedingungen?'),
+     P('Umfang','War es eher zu viel oder zu wenig Verantwortung? Haben Sie sich über- oder unterfordert gefühlt?'),
+     P('Stärken','Passte die Aufgabe zu Ihren Stärken?'),
+     P('Unterstützung','Konnten Sie Unterstützung holen, als es schwierig wurde? Wie wurde mit Fehlern umgegangen?'),
+     P('Lernen','Was hätten Sie gebraucht, damit es gelingt?')]}],
+  B:[
+   {id:'B1', q:'Wenn Sie den gelungenen Fall aus Teil A anschauen: Auf welcher Stufe lag die Delegation damals?', check:true, p:[
+     P('Durchgehen','Gemeinsam kurz durchgehen: Welche Obergrenze ergibt sich aus der Aufgabe? Wo sehen Sie bei sich, bei Ihrer Führungsperson, im Vertrauen oder in der Organisation den Engpass? Welche Stufe würde das Modell also empfehlen?'),
+     P('Vollform','Die Person schätzt alle Teilaspekte selbst ein (Spalte «MA» des Delegations-Checks).', true)]},
+   {id:'B2', q:'Passt das Ergebnis des Modells zu Ihrer Erfahrung? Wo nicht – und warum?', p:[
+     P('Fall A2','Dasselbe kurz mit dem Fall aus A2.')]},
+   {id:'B3', q:'Was ist an dem Modell unklar oder schwer verständlich?', rate:true, p:[]},
+   {id:'B4', q:'Fehlt etwas, das aus Sicht von Mitarbeitenden wichtig ist? Ist etwas überflüssig?', pos:true, p:[
+     P('Stärken','Sollte der Einsatz von Stärken im Modell ausdrücklich vorkommen?'),
+     P('Engpass','Leuchtet Ihnen ein, dass der schwächste Punkt die Stufe begrenzt?'),
+     P('Ausgleich','Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', true)]},
+   {id:'B5', q:'Fänden Sie es hilfreich, wenn Ihre Führungsperson ein solches Modell nutzt – oder es gemeinsam mit Ihnen ausfüllt? Was würde sich für Sie dadurch ändern?', p:[
+     P('Abweichung','Wie würden Sie sich fühlen, wenn Ihre Führungsperson Sie einschätzt – und Ihre Einschätzung weicht davon ab?')]}],
+  C:[
+   {id:'C1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
+   {id:'C2', q:'Was sollten Führungspersonen beim Delegieren aus Ihrer Sicht unbedingt beachten?', p:[]}]
+ }
+};
+const PARTS = [['E','Einstieg',5],['A','Teil A',20],['B','Teil B',15],['C','Abschluss',5]];
+const RATE = [['stufen','Die fünf Stufen'],['aufgabe','Aufgabenprofil und Obergrenzen'],['reife','Delegationsreife und Engpass'],['pfad','Entwicklungspfad']];
+const RATE_O = ['klar und plausibel','teilweise','unklar oder nicht plausibel','nicht besprochen'];
+const POS = {
+  engpass:['Schwächster Punkt begrenzt', ['leuchtet ein','teilweise','leuchtet nicht ein']],
+  staerken:['Stärken im Modell', ['als eigene Dimension','bei der Person mitberücksichtigen','unentschieden']],
+  ausgleich:['Ausgleich durch Vertrauen', ['ja','nein','unentschieden']],
+  fkRecht:['Eigene Befugnis der FK als Grenze', ['ja','nein','unentschieden']]};
+const AFTER = ['Protokoll innerhalb einer Woche erstellt (anonymisiert) und in Anhang G abgelegt','Aufnahme gelöscht','Interview in der Übersicht als «durchgeführt» markiert'];
+const STUFEN_O = [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['?','unklar']];
+
+/* ---------- Speicher ---------- */
+const IVKEY = 'delegations-check-live:interviews:v1';
+let ivs = {list:[], current:null};
+try{ const raw = localStorage.getItem(IVKEY); if(raw){ const o = JSON.parse(raw); if(o && Array.isArray(o.list)) ivs = o; } }catch(e){}
+let ivSaveT = null;
+function ivSave(now){
+  clearTimeout(ivSaveT);
+  const go = ()=>{ try{ localStorage.setItem(IVKEY, JSON.stringify(ivs)); }catch(e){ msg('Speichern im Browser nicht möglich. Bitte jetzt exportieren.'); } };
+  if(now) go(); else ivSaveT = setTimeout(go, 500);
+}
+const H = s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function today(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtT(sec){ sec=Math.max(0,Math.round(sec)); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`; }
+function cur(){ return ivs.list.find(x=>x.id===ivs.current) || null; }
+function nextCode(role){ let n=1; while(ivs.list.some(x=>x.kuerzel===role+n)) n++; return role+n; }
+function newCase(){ return {damals:'', richtig:'', folgen:'mittel', korr:'leicht', neu:false, rot:false, fkRecht:false, wissen:false, bands:{komp:'b',mot:'b',bereit:'b',steuer:'b',vertr:'b',org:'b'}, shown:false}; }
+function newIv(role){
+  return {v:1, id:'iv'+Date.now(), rolle:role, kuerzel:nextCode(role), datum:today(), interviewer:'', fallId:'', einwilligung:false,
+    stich:{}, notes:{}, probes:{}, checks:{}, marks:[], parts:{E:0,A:0,B:0,C:0}, active:'E',
+    cases:{A1:newCase(), A2:newCase()}, rate:{}, pos:{}, summary:false, created:new Date().toISOString(), updated:new Date().toISOString()};
+}
+function touch(iv){ iv.updated = new Date().toISOString(); ivSave(); }
+
+/* ---------- Downloads ---------- */
+let DL = null;
+if(window.claude && typeof window.claude.use==='function'){
+  window.claude.use('downloads').then(d=>{ DL=d; }).catch(()=>{});
+}
+function msg(t){ const el=document.getElementById('ivMsg'); if(el) el.textContent=t; }
+async function offer(filename, data, copyText){
+  if(!DL){
+    if(copyText!=null){
+      try{ await navigator.clipboard.writeText(copyText); msg('Herunterladen ist in dieser Ansicht nicht möglich. Der Inhalt wurde stattdessen in die Zwischenablage kopiert.'); return; }catch(e){}
+    }
+    msg('Herunterladen ist in dieser Ansicht nicht möglich. Öffnen Sie die App direkt auf claude.ai im Browser.');
+    return;
+  }
+  try{ await DL.save({filename, data}); msg(`«${filename}» gespeichert.`); }
+  catch(e){
+    const c = e && e.code;
+    if(c==='declined') msg('Speichern abgebrochen.');
+    else if(c==='rate_limited') msg('Es ist bereits ein Speicherdialog offen. Bitte kurz warten.');
+    else if(c==='host_unavailable') msg('Diese App-Ansicht kann keine Dateien speichern. Bitte im Browser oder am Computer öffnen.');
+    else msg('Speichern war nicht möglich.');
+  }
+}
+function fname(iv, ext){ const k=String(iv.kuerzel||'Interview').replace(/[^A-Za-z0-9_-]/g,''); return `Interview_${k||'ohne-Kuerzel'}_${iv.datum||today()}.${ext}`; }
+
+/* ---------- Modell im Interview ---------- */
+function modelFor(cs){ return compute(Object.assign({}, cs, {bewaehrt:false}), {staerken:false, ausgleich:false}); }
+function caseSummary(cs){
+  if(!cs || !cs.shown) return null;
+  const x = modelFor(cs);
+  const r = cs.richtig && cs.richtig!=='?' ? +cs.richtig : null;
+  return {model:x.res, t:x.t, r:x.r, engpass:x.weakest.length===x.active.length ? 'keiner (alle gleich)' : x.weakest.map(a=>a.name).join(', '), diff: r==null ? null : x.res - r};
+}
+
+/* ---------- Ansicht ---------- */
+const view = document.getElementById('viewInterviews');
+let running = false, tick = null, markEdit = null;
+
+function render(){
+  const iv = cur();
+  let h = `<nav class="ivnav" aria-label="Interviews">`;
+  ivs.list.forEach(x=>{ h += `<button type="button" class="case-btn" data-iv="${H(x.id)}" aria-pressed="${x.id===ivs.current}">${H(x.kuerzel||'ohne Kürzel')} · ${H((x.datum||'').split('-').reverse().slice(0,2).join('.'))}</button>`; });
+  h += `<button type="button" class="case-btn add" data-new="FK">+ Interview Führungsperson</button><button type="button" class="case-btn add" data-new="MA">+ Interview Mitarbeitende</button>
+    <span class="sp"></span>
+    <label class="btn" style="display:inline-flex;align-items:center">Importieren<input type="file" id="ivImport" accept=".json,application/json" multiple hidden></label>
+    <button type="button" class="btn" id="ivCsv" ${ivs.list.length?'':'disabled'}>Gesamtauswertung (CSV)</button></nav>
+    <p class="ivmsg" id="ivMsg" role="status" aria-live="polite"></p>`;
+  if(!iv){
+    h += `<div class="panel ivempty"><h2>Interviews führen und festhalten</h2>
+      <p>Der Interviewmodus enthält die Leitfäden V2 vom 04.12.2026 für Führungspersonen und Mitarbeitende. Ergänzungen gegenüber dem Word-Leitfaden sind mit <span class="erg">Ergänzung</span> markiert.</p>
+      <ol><li>Interview anlegen, Kürzel vergeben (FK1, MA1 …), Einwilligung bestätigen.</li>
+      <li>Während des Gesprächs Stichworte notieren und angesprochene Nachfragen abhaken. Die Aufnahme bleibt die Hauptquelle; mit «Zeitmarke» finden Sie wichtige Stellen später wieder.</li>
+      <li>In Teil B zuerst «Stufe damals» und «richtige Stufe» festhalten, dann den Fall mit dem Modell durchgehen.</li>
+      <li>Nach dem Gespräch das Rohprotokoll (Word) und die Daten (JSON) herunterladen und auf SharePoint ablegen. Danach das Interview hier löschen.</li></ol>
+      <p class="privacy">Die Daten bleiben nur in diesem Browser, bis Sie sie exportieren. Keine Namen von Personen oder Organisationen eintragen.</p>
+      <p>Für die Gesamtauswertung die JSON-Dateien aller Gruppenmitglieder importieren und «Gesamtauswertung (CSV)» wählen.</p></div>`;
+    view.innerHTML = h; bindNav(); return;
+  }
+  const g = GUIDE[iv.rolle];
+  h += `<div class="ivwrap"><section class="panel">
+    <p class="ivrole">${H(g.title)}</p>
+    <div class="ivhead">
+      <label>Kürzel<input data-f="kuerzel" value="${H(iv.kuerzel)}" autocomplete="off"></label>
+      <label>Datum<input type="date" data-f="datum" value="${H(iv.datum)}"></label>
+      <label>Kürzel interviewende Person<input data-f="interviewer" value="${H(iv.interviewer)}" autocomplete="off"></label>
+      <label>Fall-ID bei Dyaden (optional)<input data-f="fallId" value="${H(iv.fallId)}" autocomplete="off" placeholder="z. B. D1"></label>
+    </div>
+    <label class="consent ${iv.einwilligung?'ok':''}"><input type="checkbox" data-f="einwilligung" ${iv.einwilligung?'checked':''}><span><b>Einverständniserklärung (Anhang E) liegt unterschrieben vor.</b><br><small>Ohne Bestätigung bleiben die Teile A bis C gesperrt.</small></span></label>
+    <p class="privacy">Nur Kategorien und Stichworte notieren. Keine Namen von Personen oder Organisationen.</p>
+    <div class="ivactions">
+      <button type="button" class="btn primary" id="ivDocx">Rohprotokoll (Word)</button>
+      <button type="button" class="btn" id="ivJson">Daten (JSON)</button>
+      <button type="button" class="btn danger" id="ivDel">Aus diesem Browser löschen</button>
+    </div></section>`;
+
+  h += `<div class="ivbar" id="ivBar"><button type="button" class="btn ${running?'':'primary'}" id="ivRun" ${iv.einwilligung?'':'disabled'}>${running?'Pause':'Zeit starten'}</button>
+    <span class="ivclock" id="ivClock">${fmtT(total(iv))}</span>`;
+  PARTS.forEach(([k,l,m])=>{ h += `<button type="button" class="pill" data-part="${k}" aria-pressed="${iv.active===k}"><i></i><span>${l} <b data-pt="${k}">${fmtT(iv.parts[k]||0)}</b> / ${m}</span></button>`; });
+  h += `<button type="button" class="btn" id="ivMark" ${iv.einwilligung?'':'disabled'}>Zeitmarke</button><div id="ivMarkNote" class="marknote" hidden></div></div>`;
+
+  h += `<section class="panel ivsec" data-sec="E"><h2>0 Einstieg <span class="min">ca. 5 Minuten</span></h2>
+    <div class="script">${SCRIPT_INTRO(g.alltag).map(t=>`<p>${H(t)}</p>`).join('')}</div>
+    ${chk(iv,'e1','Einverständniserklärung (Anhang E) unterschreiben lassen')}${chk(iv,'e2','Aufnahme starten, Datum und Kürzel nennen')}
+    <h3 style="margin-top:14px;font-size:16px">Kurzangaben für die Stichprobe</h3>
+    <p class="instr">Nur Kategorien, keine identifizierenden Angaben.</p>
+    <div class="gridq">${g.stich.map(f=>`<label for="st-${f.k}">${H(f.l)}</label><select class="ivsel" id="st-${f.k}" data-st="${f.k}"><option value="">–</option>${f.o.map(o=>`<option ${iv.stich[f.k]===o?'selected':''}>${H(o)}</option>`).join('')}</select>`).join('')}</div>
+  </section>`;
+
+  h += `<fieldset class="ivbody" ${iv.einwilligung?'':'disabled'}>`;
+  h += `<section class="panel ivsec" data-sec="A"><h2>Teil A · Fallschilderungen <span class="min">ca. 20 Minuten</span></h2>
+    <p class="instr">Leitfragen immer stellen. Nachfragen nur, wenn die Person das Thema nicht von sich aus anspricht; angesprochene Themen abhaken.</p>
+    ${g.A.map(q=>qcard(iv,q)).join('')}</section>`;
+  h += `<section class="panel ivsec" data-sec="B"><h2>Teil B · Modell-Feedback <span class="min">ca. 15 Minuten</span></h2>
+    <p class="instr">Handout «Maturitätsmodell auf einen Blick» geben. Das Modell in höchstens zwei Minuten erklären, nicht verteidigen.</p>
+    <div class="script"><p>${H(SCRIPT_B)}</p></div>
+    ${g.B.map(q=>qcard(iv,q)).join('')}</section>`;
+  h += `<section class="panel ivsec" data-sec="C"><h2>Abschluss <span class="min">ca. 5 Minuten</span></h2>
+    ${g.C.map(q=>qcard(iv,q)).join('')}
+    <div class="script"><p>${H(SCRIPT_END)}</p></div>
+    ${chk(iv,'c1','Aufnahme stoppen')}
+    <label class="chk"><input type="checkbox" data-f="summary" ${iv.summary?'checked':''}><span>Person wünscht eine Zusammenfassung der Ergebnisse</span></label></section>`;
+  h += `<section class="panel ivsec"><h2>Zeitmarken</h2><p class="instr">Stellen, die Sie in der Aufnahme wiederfinden wollen.</p><ul class="marks" id="ivMarks"></ul></section>`;
+  h += `<section class="panel ivsec"><h2>Nach dem Interview</h2><div id="ivAfter"></div>${AFTER.map((t,i)=>chk(iv,'n'+i,t)).join('')}</section>`;
+  h += `</fieldset></div>`;
+  view.innerHTML = h;
+  bindNav(); bindEditor(iv);
+  iv.cases && ['A1','A2'].forEach(f=>{ const el=document.getElementById('mini-'+f); if(el) renderMini(el, iv, f); });
+  renderMarks(iv); renderAfter(iv); updateBar(iv);
+}
+function chk(iv,k,t){ return `<label class="chk"><input type="checkbox" data-ck="${k}" ${iv.checks[k]?'checked':''}><span>${H(t)}</span></label>`; }
+function qcard(iv,q){
+  const done = iv.probes[q.id] || [];
+  let h = `<div class="qcard"><p class="qtext"><span class="qid">${q.id}</span> ${H(q.q)}</p>`;
+  if(q.check){
+    h += `<div class="mini" id="mini-A1"></div><p class="instr">Falls Zeit bleibt, auch den Fall aus A2 durchgehen <span class="erg">Ergänzung</span></p><div class="mini" id="mini-A2"></div>`;
+  }
+  h += `<textarea class="ivta" data-note="${q.id}" rows="3" aria-label="Notizen zu ${q.id}" placeholder="Stichworte, keine Namen">${H(iv.notes[q.id]||'')}</textarea>`;
+  if(q.p.length) h += `<ul class="probes">${q.p.map((p,i)=>`<li><label><input type="checkbox" data-pr="${q.id}" data-i="${i}" ${done.includes(i)?'checked':''}><span><b>${H(p.l)}:</b> ${H(p.t)}${p.add?'<span class="erg">Ergänzung</span>':''}</span></label></li>`).join('')}</ul>`;
+  if(q.rate){
+    h += `<p class="instr" style="margin-top:12px"><b>Kurzbewertung der Bausteine</b> <span class="erg">Ergänzung</span></p><div class="gridq">${RATE.map(([k,l])=>`<label for="rt-${k}">${H(l)}</label><select class="ivsel" id="rt-${k}" data-rate="${k}"><option value="">–</option>${RATE_O.map(o=>`<option ${iv.rate[k]===o?'selected':''}>${H(o)}</option>`).join('')}</select>`).join('')}</div>`;
+  }
+  if(q.pos){
+    const keys = ['engpass','staerken','ausgleich'].concat(iv.rolle==='FK'?['fkRecht']:[]);
+    h += `<p class="instr" style="margin-top:12px"><b>Haltung der Person</b> <span class="erg">Ergänzung</span></p><div class="gridq">${keys.map(k=>`<label for="ps-${k}">${H(POS[k][0])}</label><select class="ivsel" id="ps-${k}" data-pos="${k}"><option value="">–</option>${POS[k][1].map(o=>`<option ${iv.pos[k]===o?'selected':''}>${H(o)}</option>`).join('')}</select>`).join('')}</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* Fall im Modell durchgehen */
+function renderMini(el, iv, f){
+  const cs = iv.cases[f] || (iv.cases[f] = newCase());
+  const who = iv.rolle==='MA' ? 'Einschätzung der Person (Vollform)' : 'Einschätzung der Führungsperson';
+  el.innerHTML = `<h3>Fall ${f}</h3>
+    <div class="q"><div class="lbl">Stufe damals</div><div class="seg wide" data-s="damals"></div></div>
+    <div class="q"><div class="lbl">Richtige Stufe aus heutiger Sicht<small>vor der Modellstufe fragen <span class="erg">Ergänzung</span></small></div><div class="seg wide" data-s="richtig"></div></div>
+    <p class="sub3">Aufgabe</p>
+    <div class="q"><div class="lbl">Folgen eines Fehlers</div><div class="seg" data-s="folgen"></div></div>
+    <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" data-s="korr"></div></div>
+    ${[['neu','Aufgabe ist für die Organisation neu'],['rot','Rechtlich nicht übertragbar oder stark reguliert'],['fkRecht','FK darf selbst nicht abschliessend entscheiden (V0.3)'],['wissen','Das nötige Wissen liegt bei der Person']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-cb="${k}" ${cs[k]?'checked':''}><span>${H(l)}</span></label>`).join('')}
+    <p class="sub3">Delegationsreife · ${H(who)}</p>
+    ${ASPECTS.filter(a=>!a.variant).map(a=>`<div class="q"><div class="lbl">${H(a.name)}</div><div class="seg" data-b="${a.id}"></div></div><p class="anchor" data-an="${a.id}"></p>`).join('')}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-show>Modellstufe anzeigen</button><button type="button" class="btn" data-tocheck ${cs.shown?'':'hidden'}>In den Delegations-Check übernehmen</button></div>
+    <div data-res></div>`;
+  const upd = ()=>{ touch(iv); miniResult(el, iv, f); renderAfter(iv); };
+  segment(el.querySelector('[data-s="damals"]'), `iv-${f}-d`, STUFEN_O, cs.damals, v=>{cs.damals=v; upd();});
+  segment(el.querySelector('[data-s="richtig"]'), `iv-${f}-r`, STUFEN_O, cs.richtig, v=>{cs.richtig=v; upd();});
+  segment(el.querySelector('[data-s="folgen"]'), `iv-${f}-f`, [['gering','gering'],['mittel','mittel'],['hoch','hoch']], cs.folgen, v=>{cs.folgen=v; upd();});
+  segment(el.querySelector('[data-s="korr"]'), `iv-${f}-k`, [['leicht','leicht'],['schwer','schwer']], cs.korr, v=>{cs.korr=v; upd();});
+  el.querySelectorAll('[data-cb]').forEach(cb=>cb.addEventListener('change',()=>{ cs[cb.dataset.cb]=cb.checked; upd(); }));
+  ASPECTS.filter(a=>!a.variant).forEach(a=>{
+    segment(el.querySelector(`[data-b="${a.id}"]`), `iv-${f}-${a.id}`, BANDS, cs.bands[a.id]||'b', v=>{cs.bands[a.id]=v; upd();});
+  });
+  el.querySelector('[data-show]').addEventListener('click',()=>{
+    if(!cs.damals || !cs.richtig){ miniResult(el, iv, f, 'Bitte zuerst «Stufe damals» und «richtige Stufe» festhalten. So beeinflusst das Modell die Antwort nicht.'); return; }
+    cs.shown = true; el.querySelector('[data-tocheck]').hidden = false; upd();
+  });
+  el.querySelector('[data-tocheck]').addEventListener('click',()=>{
+    const c = {id:'c'+Date.now(), name:`${iv.kuerzel} – Fall ${f}`, desc:`Aus dem Interview ${iv.kuerzel} übernommen (${iv.rolle==='MA'?'Sicht der Person':'Sicht der Führungsperson'}).`,
+      folgen:cs.folgen, korr:cs.korr, neu:cs.neu, rot:cs.rot, fkRecht:cs.fkRecht, wissen:cs.wissen, bewaehrt:false, kap:true, maZeit:true, staerkenPass:false, vollform:false, naechste:'', bandsMA:{},
+      bands:Object.assign({staerken:'b'}, cs.bands)};
+    store.cases.push(c); store.current = c.id; save(); renderAll(); setMode('check');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  miniResult(el, iv, f);
+}
+function miniResult(el, iv, f, warn){
+  const cs = iv.cases[f];
+  ASPECTS.filter(a=>!a.variant).forEach(a=>{ const p=el.querySelector(`[data-an="${a.id}"]`); if(p) p.textContent = a.anchors[BANDS.findIndex(b=>b[0]===(cs.bands[a.id]||'b'))]; });
+  const box = el.querySelector('[data-res]');
+  if(warn){ box.innerHTML = `<p class="privacy">${H(warn)}</p>`; return; }
+  if(!cs.shown){ box.innerHTML=''; return; }
+  const x = modelFor(cs), s = caseSummary(cs);
+  const cmp = s.diff==null ? 'Die richtige Stufe ist unklar.' : s.diff===0 ? 'Das Modell trifft die Stufe, die die Person heute für richtig hält.' : `Das Modell liegt ${Math.abs(s.diff)} Stufe${Math.abs(s.diff)>1?'n':''} ${s.diff>0?'höher':'tiefer'} als die Stufe, die die Person heute für richtig hält.`;
+  box.innerHTML = `<div class="mres"><span class="big2">Modell: Stufe ${x.res} · ${H(STUFEN[x.res].name)}</span>
+    <p>Grenze Aufgabe ${x.t} · Grenze Reife ${x.r} · Engpass: ${H(s.engpass)}${x.floorUsed?' · Untergrenze 2 angewendet':''}</p>
+    <p>Damals: ${H(cs.damals==='?'?'unklar':cs.damals)} · richtig: ${H(cs.richtig==='?'?'unklar':cs.richtig)}. ${H(cmp)}</p></div>`;
+}
+
+function renderMarks(iv){
+  const ul = document.getElementById('ivMarks'); if(!ul) return;
+  if(!iv.marks.length){ ul.innerHTML = '<li class="instr">Noch keine Zeitmarken.</li>'; return; }
+  ul.innerHTML = iv.marks.map((m,i)=>`<li><span class="t">${fmtT(m.t)}</span><span class="pt">${H((PARTS.find(p=>p[0]===m.part)||['','–'])[1])}</span><input data-mk="${i}" value="${H(m.text)}" aria-label="Notiz zur Zeitmarke ${fmtT(m.t)}" placeholder="Worum geht es an dieser Stelle?"><button type="button" class="link" data-mkdel="${i}">entfernen</button></li>`).join('');
+  ul.querySelectorAll('[data-mk]').forEach(inp=>inp.addEventListener('input',()=>{ iv.marks[+inp.dataset.mk].text = inp.value; touch(iv); }));
+  ul.querySelectorAll('[data-mkdel]').forEach(b=>b.addEventListener('click',()=>{ iv.marks.splice(+b.dataset.mkdel,1); touch(iv); renderMarks(iv); }));
+}
+function renderAfter(iv){
+  const el = document.getElementById('ivAfter'); if(!el) return;
+  const rows = ['A1','A2'].map(f=>{ const cs=iv.cases[f], s=caseSummary(cs); if(!cs || (!cs.damals && !cs.shown)) return ''; return `<tr><td>${f}</td><td>${H(cs.damals==='?'?'unklar':cs.damals||'–')}</td><td>${H(cs.richtig==='?'?'unklar':cs.richtig||'–')}</td><td>${s?s.model:'–'}</td><td>${s?H(s.engpass):'–'}</td><td>${s&&s.diff!=null?(s.diff>0?'+':'')+s.diff:'–'}</td></tr>`; }).join('');
+  el.innerHTML = rows ? `<p class="instr">Wird aus Teil B übernommen.</p><div class="tblwrap"><table class="cmp"><thead><tr><th>Fall</th><th>Stufe damals</th><th>richtig</th><th>Modell</th><th>Engpass</th><th>Modell − richtig</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="instr">Sobald in Teil B Stufen erfasst sind, erscheint hier der Vergleich.</p>';
+}
+
+function total(iv){ return PARTS.reduce((a,[k])=>a+(iv.parts[k]||0),0); }
+function updateBar(iv){
+  const c = document.getElementById('ivClock'); if(c) c.textContent = fmtT(total(iv));
+  PARTS.forEach(([k,,m])=>{
+    const b = view.querySelector(`.pill[data-part="${k}"]`); if(!b) return;
+    const sec = iv.parts[k]||0, ratio = sec/(m*60);
+    const i = b.querySelector('i'); i.style.width = Math.min(100, ratio*100)+'%'; i.classList.toggle('over', ratio>1);
+    b.querySelector(`[data-pt="${k}"]`).textContent = fmtT(sec);
+    b.setAttribute('aria-pressed', String(iv.active===k));
+  });
+}
+function setRunning(on){
+  const iv = cur(); running = on && !!iv;
+  clearInterval(tick); tick = null;
+  if(running){ let n=0; tick = setInterval(()=>{ const v=cur(); if(!v){ setRunning(false); return; } v.parts[v.active]=(v.parts[v.active]||0)+1; updateBar(v); if(++n%10===0) ivSave(true); }, 1000); }
+  else if(iv) ivSave(true);
+  const b = document.getElementById('ivRun'); if(b){ b.textContent = running?'Pause':'Zeit starten'; b.classList.toggle('primary', !running); }
+}
+
+function bindNav(){
+  view.querySelectorAll('[data-iv]').forEach(b=>b.addEventListener('click',()=>{ setRunning(false); ivs.current=b.dataset.iv; ivSave(true); render(); }));
+  view.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{ setRunning(false); const iv=newIv(b.dataset.new); ivs.list.push(iv); ivs.current=iv.id; ivSave(true); render(); }));
+  const imp = document.getElementById('ivImport');
+  if(imp) imp.addEventListener('change', async ()=>{
+    let n=0, bad=0;
+    for(const file of imp.files){
+      try{
+        const o = JSON.parse(await file.text());
+        const arr = Array.isArray(o) ? o : [o];
+        arr.forEach(x=>{ if(x && x.id && (x.rolle==='FK'||x.rolle==='MA') && x.parts && x.cases){ ivs.list = ivs.list.filter(y=>y.id!==x.id); ivs.list.push(x); n++; } else bad++; });
+      }catch(e){ bad++; }
+    }
+    ivSave(true); render();
+    msg(`${n} Interview${n===1?'':'s'} importiert${bad?`, ${bad} Datei${bad===1?'':'en'} nicht lesbar`:''}.`);
+  });
+  const csv = document.getElementById('ivCsv'); if(csv) csv.addEventListener('click',()=>{ const t = toCsv(); offer(`Interviews_Gesamtauswertung_${today()}.csv`, t, t); });
+}
+function bindEditor(iv){
+  view.querySelectorAll('[data-f]').forEach(inp=>{
+    const ev = inp.type==='checkbox' ? 'change' : 'input';
+    inp.addEventListener(ev,()=>{
+      const k = inp.dataset.f; iv[k] = inp.type==='checkbox' ? inp.checked : inp.value; touch(iv);
+      if(k==='einwilligung'){ if(!inp.checked) setRunning(false); render(); }
+      if(k==='kuerzel' || k==='datum'){ const b=view.querySelector(`[data-iv="${iv.id}"]`); if(b) b.textContent = `${iv.kuerzel||'ohne Kürzel'} · ${(iv.datum||'').split('-').reverse().slice(0,2).join('.')}`; }
+    });
+  });
+  view.querySelectorAll('[data-st]').forEach(s=>s.addEventListener('change',()=>{ iv.stich[s.dataset.st]=s.value; touch(iv); }));
+  view.querySelectorAll('[data-rate]').forEach(s=>s.addEventListener('change',()=>{ iv.rate[s.dataset.rate]=s.value; touch(iv); }));
+  view.querySelectorAll('[data-pos]').forEach(s=>s.addEventListener('change',()=>{ iv.pos[s.dataset.pos]=s.value; touch(iv); }));
+  view.querySelectorAll('[data-ck]').forEach(c=>c.addEventListener('change',()=>{ iv.checks[c.dataset.ck]=c.checked; touch(iv); }));
+  view.querySelectorAll('[data-note]').forEach(t=>t.addEventListener('input',()=>{ iv.notes[t.dataset.note]=t.value; touch(iv); }));
+  view.querySelectorAll('[data-pr]').forEach(c=>c.addEventListener('change',()=>{
+    const q=c.dataset.pr, i=+c.dataset.i, a=(iv.probes[q]=iv.probes[q]||[]);
+    if(c.checked){ if(!a.includes(i)) a.push(i); } else iv.probes[q]=a.filter(x=>x!==i);
+    touch(iv);
+  }));
+  view.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{ iv.active=p.dataset.part; touch(iv); updateBar(iv); }));
+  view.querySelectorAll('.ivsec[data-sec]').forEach(sec=>sec.addEventListener('focusin',()=>{ if(running && iv.active!==sec.dataset.sec){ iv.active=sec.dataset.sec; updateBar(iv); } }));
+  document.getElementById('ivRun').addEventListener('click',()=>setRunning(!running));
+  document.getElementById('ivMark').addEventListener('click',()=>{
+    iv.marks.push({t:total(iv), part:iv.active, text:''}); touch(iv); renderMarks(iv);
+    const box = document.getElementById('ivMarkNote'), idx = iv.marks.length-1;
+    box.hidden = false;
+    box.innerHTML = `<input id="ivMarkInp" placeholder="Notiz zur Zeitmarke ${fmtT(iv.marks[idx].t)} (Enter schliesst)" aria-label="Notiz zur Zeitmarke"><button type="button" class="btn" id="ivMarkOk">OK</button>`;
+    const inp = document.getElementById('ivMarkInp'), close = ()=>{ box.hidden=true; box.innerHTML=''; renderMarks(iv); };
+    inp.focus();
+    inp.addEventListener('input',()=>{ iv.marks[idx].text = inp.value; touch(iv); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); close(); } });
+    document.getElementById('ivMarkOk').addEventListener('click', close);
+  });
+  document.getElementById('ivDocx').addEventListener('click',()=>{ offer(fname(iv,'docx'), docxBlob(protocol(iv))); });
+  document.getElementById('ivJson').addEventListener('click',()=>{ const t = JSON.stringify(iv, null, 2); offer(fname(iv,'json'), t, t); });
+  document.getElementById('ivDel').addEventListener('click',()=>{
+    askConfirm(`Interview ${iv.kuerzel} aus diesem Browser löschen? Exportieren Sie es vorher, sonst geht es verloren.`, 'Löschen').then(ok=>{
+      if(!ok) return; setRunning(false);
+      ivs.list = ivs.list.filter(x=>x.id!==iv.id); ivs.current = ivs.list.length ? ivs.list[ivs.list.length-1].id : null; ivSave(true); render();
+      msg('Interview gelöscht.');
+    });
+  });
+}
+
+/* ---------- Rohprotokoll ---------- */
+function protocol(iv){
+  const g = GUIDE[iv.rolle], out = [];
+  const T = (text, style, bold)=>out.push({text, style, bold});
+  T(`Rohprotokoll Interview ${iv.kuerzel}`, 'Title');
+  T(`${g.title} · Projektarbeit «Wirksame Delegation in der Führungspraxis» · Anhang G`);
+  T(`Datum: ${iv.datum||'–'} · Interview: ${iv.interviewer||'–'}${iv.fallId?` · Fall-ID: ${iv.fallId}`:''} · Einwilligung: ${iv.einwilligung?'ja':'nein'} · Dauer: ${fmtT(total(iv))} (Einstieg ${fmtT(iv.parts.E||0)}, A ${fmtT(iv.parts.A||0)}, B ${fmtT(iv.parts.B||0)}, Abschluss ${fmtT(iv.parts.C||0)})`);
+  T('Rohfassung aus dem Delegations-Check. Vor dem Ablegen mit der Aufnahme ergänzen und auf Namen prüfen.', null, false);
+  T('Kurzangaben', 'Heading1');
+  g.stich.forEach(f=>T(`${f.l}: ${iv.stich[f.k]||'–'}`));
+  const qs = (list)=>list.forEach(q=>{
+    T(`${q.id} ${q.q}`, 'Heading2');
+    const done = (iv.probes[q.id]||[]).map(i=>q.p[i] && q.p[i].l).filter(Boolean);
+    if(q.p.length) T(`Angesprochen: ${done.length?done.join(', '):'–'}`, null, true);
+    T(iv.notes[q.id] ? iv.notes[q.id] : '(keine Notizen)');
+    if(q.check) ['A1','A2'].forEach(f=>{
+      const cs = iv.cases[f]; if(!cs || (!cs.damals && !cs.shown)) return;
+      const s = caseSummary(cs);
+      T(`Fall ${f}: Stufe damals ${cs.damals||'–'}, richtig ${cs.richtig||'–'}${s?`, Modell ${s.model} (Grenze Aufgabe ${s.t}, Grenze Reife ${s.r}, Engpass: ${s.engpass})`:', Modell nicht berechnet'}`, null, true);
+      T(`Aufgabe: Folgen ${cs.folgen}, ${cs.korr} korrigierbar${cs.neu?', neu':''}${cs.rot?', rote Linie':''}${cs.fkRecht?', FK ohne abschliessende Befugnis':''}${cs.wissen?', Wissen bei der Person':''}. Reife: ${ASPECTS.filter(a=>!a.variant).map(a=>`${a.name} ${(BANDS.find(b=>b[0]===(cs.bands[a.id]||'b'))||['',''])[1]}`).join(', ')}.`);
+    });
+    if(q.rate) T(`Kurzbewertung: ${RATE.map(([k,l])=>`${l}: ${iv.rate[k]||'–'}`).join(' · ')}`);
+    if(q.pos) T(`Haltung: ${Object.keys(POS).filter(k=>iv.rolle==='FK'||k!=='fkRecht').map(k=>`${POS[k][0]}: ${iv.pos[k]||'–'}`).join(' · ')}`);
+  });
+  T('Teil A · Fallschilderungen', 'Heading1'); qs(g.A);
+  T('Teil B · Modell-Feedback', 'Heading1'); qs(g.B);
+  T('Abschluss', 'Heading1'); qs(g.C);
+  T(`Zusammenfassung gewünscht: ${iv.summary?'ja':'nein'}`);
+  T('Zeitmarken', 'Heading1');
+  if(iv.marks.length) iv.marks.forEach(m=>T(`${fmtT(m.t)} (${(PARTS.find(p=>p[0]===m.part)||['','–'])[1]}): ${m.text||'–'}`)); else T('keine');
+  T('Nach dem Interview', 'Heading1');
+  ['A1','A2'].forEach(f=>{ const cs=iv.cases[f], s=caseSummary(cs); if(cs && (cs.damals||cs.shown)) T(`Fall ${f}: damals ${cs.damals||'–'} · richtig ${cs.richtig||'–'} · Modell ${s?s.model:'–'} · Abweichung Modell − richtig: ${s&&s.diff!=null?(s.diff>0?'+':'')+s.diff:'–'}`); });
+  AFTER.forEach((t,i)=>T(`${iv.checks['n'+i]?'[x]':'[ ]'} ${t}`));
+  return out;
+}
+
+/* ---------- Minimales DOCX (ZIP ohne Kompression) ---------- */
+const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zip(files){
+  const enc = new TextEncoder(), parts=[], central=[]; let off=0;
+  files.forEach(([name,str])=>{
+    const nb=enc.encode(name), db=enc.encode(str), crc=crc32(db);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,db.length,true); lh.setUint32(22,db.length,true); lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer), nb, db);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,db.length,true); ch.setUint32(24,db.length,true); ch.setUint16(28,nb.length,true); ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer), nb);
+    off += 30+nb.length+db.length;
+  });
+  const csize = central.reduce((a,b)=>a+b.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,csize,true); end.setUint32(16,off,true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)]);
+}
+function X(s){ return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''); }
+function docxBlob(paras){
+  const body = paras.map(p=>{
+    const st = p.style ? `<w:pPr><w:pStyle w:val="${p.style}"/></w:pPr>` : '';
+    const rp = p.bold ? '<w:rPr><w:b/></w:rPr>' : '';
+    const runs = String(p.text).split('\n').map((ln,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r>${rp}<w:t xml:space="preserve">${X(ln)}</w:t></w:r>`).join('');
+    return `<w:p>${st}${runs}</w:p>`;
+  }).join('');
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const sty = (id,name,sz,extra)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${extra}" w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:lang w:val="de-CH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${sty('Title','Title',36,0)}${sty('Heading1','heading 1',28,280)}${sty('Heading2','heading 2',22,200)}</w:styles>`;
+  return zip([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['word/document.xml', doc],
+    ['word/styles.xml', styles]
+  ]);
+}
+
+/* ---------- Gesamtauswertung ---------- */
+function toCsv(){
+  const head = ['Kürzel','Rolle','Datum','Interview','Fall-ID','Funktion/Ebene','Erfahrung','Team/Unterstellte','Branche','Grösse','Spielraum FK','Fall','Stufe damals','Stufe richtig','Modellstufe','Modell minus richtig','Grenze Aufgabe','Grenze Reife','Engpass',
+    ...RATE.map(r=>'Bewertung '+r[1]), ...Object.keys(POS).map(k=>'Haltung '+POS[k][0]), 'Minuten Teil A','Minuten Teil B','Zeitmarken','Nachfragen A1 angesprochen','Nachfragen A2 angesprochen'];
+  const rows = [head];
+  ivs.list.slice().sort((a,b)=>String(a.kuerzel).localeCompare(String(b.kuerzel),'de',{numeric:true})).forEach(iv=>{
+    const base = [iv.kuerzel, iv.rolle, iv.datum, iv.interviewer, iv.fallId, iv.stich.ebene||iv.stich.funktion||'', iv.stich.erfahrung||'', iv.stich.team||'', iv.stich.branche||'', iv.stich.groesse||'', iv.stich.spielraum||''];
+    const tail = [...RATE.map(r=>iv.rate[r[0]]||''), ...Object.keys(POS).map(k=>iv.pos[k]||''), ((iv.parts.A||0)/60).toFixed(1), ((iv.parts.B||0)/60).toFixed(1), iv.marks.length,
+      (iv.probes.A1||[]).length, (iv.probes.A2||[]).length];
+    const fälle = ['A1','A2'].filter(f=>iv.cases[f] && (iv.cases[f].damals || iv.cases[f].shown));
+    if(!fälle.length) rows.push([...base,'','','','','','','','',...tail]);
+    fälle.forEach(f=>{ const cs=iv.cases[f], s=caseSummary(cs); rows.push([...base, f, cs.damals, cs.richtig, s?s.model:'', s&&s.diff!=null?s.diff:'', s?s.t:'', s?s.r:'', s?s.engpass:'', ...tail]); });
+  });
+  return '﻿' + rows.map(r=>r.map(v=>{ const t=String(v==null?'':v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; }).join(';')).join('\r\n');
+}
+
+/* ---------- Bereiche umschalten ---------- */
+function setModeImpl(m){
+  const iv = m==='interviews';
+  document.getElementById('viewCheck').hidden = iv;
+  document.getElementById('viewInterviews').hidden = !iv;
+  document.querySelectorAll('.modebtn').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===m)));
+  document.getElementById('quellen').hidden = iv;
+  try{ if(location.hash.slice(1)!==m) history.replaceState(null,'','#'+m); }catch(e){}
+  if(iv) render();
+}
+window.setMode = setModeImpl;
+document.querySelectorAll('.modebtn').forEach(b=>b.addEventListener('click',()=>setModeImpl(b.dataset.mode)));
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h==='interviews'||h==='check') setModeImpl(h); });
+window.addEventListener('pagehide',()=>{ if(cur()) ivSave(true); });
+if(location.hash.slice(1)==='interviews') setModeImpl('interviews');
+})();
 </script>
 </body>
 </html>
