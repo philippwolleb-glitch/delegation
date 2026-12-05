@@ -74,6 +74,15 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 .aspect .q{border-top:none;padding:0}
 .aspect + .aspect{margin-top:4px}
 .aspect .anchor{font-size:14px;color:var(--muted);margin:6px 0 0;max-width:64ch}
+.bands{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;font-size:13.5px;line-height:1.4;color:var(--muted);max-width:72ch}
+.bands li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:4px 8px;border-radius:6px;border:1px solid transparent}
+.bands.wide li{grid-template-columns:64px minmax(0,1fr)}
+#bl-folgen,#bl-korr{margin:0 0 8px}
+.bands .bl{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bands li.on{background:var(--blue-faint);border-color:var(--blue-soft);color:var(--ink)}
+.bands li.on .bl{color:var(--blue)}
+.bands .matag{display:none;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--orange);white-space:nowrap}
+.bands li.ma .matag{display:inline}
 .aspect.engpass{border-color:var(--orange);background:var(--orange-soft)}
 .badge[hidden]{display:none}
 .badge{display:inline-block;font-size:12px;font-weight:700;color:var(--orange);margin-left:8px}
@@ -290,7 +299,9 @@ body.drawer-open{overflow:hidden}
       <div class="panel">
         <h2 id="h-aufgabe">Teil 2 · Aufgabenprofil</h2>
         <div class="q"><div class="lbl">Folgen eines Fehlers<small>Sicherheit, Recht, Finanzen, Reputation zählen als hoch</small></div><div class="seg" id="folgen"></div></div>
+        <ol class="bands wide" id="bl-folgen"></ol>
         <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" id="korr"></div></div>
+        <ol class="bands wide" id="bl-korr"></ol>
         <label class="check"><input type="checkbox" id="neu"><span>Aufgabe ist für die Organisation neu<small>senkt die Obergrenze um eine Stufe</small></span></label>
         <label class="check"><input type="checkbox" id="rot"><span>Verantwortung ist rechtlich nicht übertragbar oder der Bereich ist stark reguliert<small>rote Linie: höchstens Stufe 3</small></span></label>
         <label class="check"><input type="checkbox" id="fkRecht"><span>Die Führungskraft darf diese Entscheidung selbst nicht abschliessend treffen <span class="v3">V0.3</span><small>Vorschlag: höchstens Stufe 2, Frage an die nächsthöhere Stelle bringen</small></span></label>
@@ -511,7 +522,7 @@ function renderInputs(){
     seg.setAttribute('aria-label', a.name);
     segment(seg,'b-'+a.id,BANDS,c.bands[a.id]||'b',v=>{c.bands[a.id]=v;changed();});
     q.append(lbl,seg);
-    const an = document.createElement('p'); an.className='anchor';
+    const an = bandList(a);
     wrap.append(q,an);
     if(c.vollform){
       c.bandsMA = c.bandsMA || {};
@@ -526,6 +537,40 @@ function renderInputs(){
   });
 }
 
+const TASK_LEVELS = {
+  folgen:[['gering','Ein Fehler bleibt im Team und kostet vor allem etwas Mehraufwand. Kundschaft, Finanzen und Ruf der Organisation sind nicht betroffen.'],
+          ['mittel','Ein Fehler wird ausserhalb des Teams bemerkt, kostet Zeit oder Geld in begrenztem Umfang oder verärgert Kundschaft, hat aber keine rechtlichen oder sicherheitsrelevanten Folgen.'],
+          ['hoch','Ein Fehler betrifft Sicherheit, Recht, grössere Beträge oder den Ruf der Organisation.']],
+  korr:[['leicht','Ein Fehler fällt rechtzeitig auf und lässt sich mit vertretbarem Aufwand beheben, zum Beispiel ein Entwurf vor dem Versand.'],
+        ['schwer','Ist der Fehler passiert, lässt er sich kaum oder nur mit grossem Aufwand rückgängig machen, zum Beispiel eine ausbezahlte Gutschrift oder eine Zusage an Kunden.']]
+};
+function levelList(key){
+  const ol = document.createElement('ol'); ol.className='bands wide'; ol.setAttribute('aria-label', 'Bedeutung der Stufen');
+  TASK_LEVELS[key].forEach(([label, text])=>{
+    const li = document.createElement('li');
+    const bl = document.createElement('span'); bl.className='bl'; bl.textContent = label;
+    const tx = document.createElement('span'); tx.textContent = text;
+    li.append(bl, tx); ol.append(li);
+  });
+  return ol;
+}
+function fillLevels(ol, key){ if(ol && !ol.children.length) [...levelList(key).children].forEach(li=>ol.append(li)); }
+function markLevels(ol, key, value){ markBands(ol, TASK_LEVELS[key].findIndex(l=>l[0]===value), -1); }
+function bandList(a){
+  const ol = document.createElement('ol'); ol.className='bands'; ol.setAttribute('aria-label', 'Bedeutung der Bänder: '+a.name);
+  BANDS.forEach(([k,label],i)=>{
+    const li = document.createElement('li');
+    const bl = document.createElement('span'); bl.className='bl'; bl.textContent = label;
+    const tx = document.createElement('span'); tx.textContent = a.anchors[i];
+    const tag = document.createElement('span'); tag.className='matag'; tag.textContent='Sicht der Person';
+    tx.append(tag); li.append(bl,tx); ol.append(li);
+  });
+  return ol;
+}
+function markBands(ol, idx, maIdx){
+  if(!ol) return;
+  [...ol.children].forEach((li,i)=>{ li.classList.toggle('on', i===idx); li.classList.toggle('ma', i===maIdx && maIdx!==idx); li.setAttribute('aria-current', i===idx ? 'true' : 'false'); });
+}
 function bandStufe(b,bew){return b==='a' ? (bew?2:1) : b==='b' ? 3 : (bew?5:4);}
 
 function compute(c, vars){
@@ -577,11 +622,14 @@ function renderResult(){
   document.getElementById('vName').textContent = STUFEN[x.res].name;
   document.getElementById('vMeta').textContent = STUFEN[x.res].meta;
 
+  // Aufgabenprofil markieren
+  ['folgen','korr'].forEach(k=>{ const ol=document.getElementById('bl-'+k); fillLevels(ol,k); markLevels(ol,k,c[k]); });
   // Anker und Engpass markieren
   x.active.forEach(a=>{
     const w = document.getElementById('asp-'+a.id); if(!w) return;
     const idx = BANDS.findIndex(b=>b[0]===(c.bands[a.id]||'b'));
-    w.querySelector('.anchor').textContent = a.anchors[idx];
+    const maIdx = (c.vollform && c.bandsMA && c.bandsMA[a.id]) ? BANDS.findIndex(b=>b[0]===c.bandsMA[a.id]) : -1;
+    markBands(w.querySelector('.bands'), idx, maIdx);
     const isE = x.weakest.includes(a) && x.r <= x.t && x.weakest.length < x.active.length;
     w.classList.toggle('engpass', isE);
     w.querySelector('.badge').hidden = !isE;
@@ -1712,11 +1760,11 @@ function renderMini(el, iv, f){
     <div class="q"><div class="lbl">Stufe damals</div><div class="seg wide" data-s="damals"></div></div>
     <div class="q"><div class="lbl">Richtige Stufe aus heutiger Sicht<small>vor der Modellstufe fragen <span class="erg">Ergänzung</span></small></div><div class="seg wide" data-s="richtig"></div></div>
     <p class="sub3">Aufgabe</p>
-    <div class="q"><div class="lbl">Folgen eines Fehlers</div><div class="seg" data-s="folgen"></div></div>
-    <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" data-s="korr"></div></div>
+    <div class="q"><div class="lbl">Folgen eines Fehlers</div><div class="seg" data-s="folgen"></div></div><ol class="bands wide" data-tl="folgen"></ol>
+    <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" data-s="korr"></div></div><ol class="bands wide" data-tl="korr"></ol>
     ${[['neu','Aufgabe ist für die Organisation neu'],['rot','Rechtlich nicht übertragbar oder stark reguliert'],['fkRecht','FK darf selbst nicht abschliessend entscheiden (V0.3)'],['wissen','Das nötige Wissen liegt bei der Person']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-cb="${k}" ${cs[k]?'checked':''}><span>${H(l)}</span></label>`).join('')}
     <p class="sub3">Delegationsreife · ${H(who)}</p>
-    ${ASPECTS.filter(a=>!a.variant).map(a=>`<div class="q"><div class="lbl">${H(a.name)}</div><div class="seg" data-b="${a.id}"></div></div><p class="anchor" data-an="${a.id}"></p>`).join('')}
+    ${ASPECTS.filter(a=>!a.variant).map(a=>`<div class="q"><div class="lbl">${H(a.name)}</div><div class="seg" data-b="${a.id}"></div></div><div data-an="${a.id}"></div>`).join('')}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-show>Modellstufe anzeigen</button><button type="button" class="btn" data-tocheck ${cs.shown?'':'hidden'}>In den Delegations-Check übernehmen</button></div>
     <div data-res></div>`;
   const upd = ()=>{ touch(iv); miniResult(el, iv, f); renderAfter(iv); };
@@ -1743,7 +1791,8 @@ function renderMini(el, iv, f){
 }
 function miniResult(el, iv, f, warn){
   const cs = iv.cases[f];
-  ASPECTS.filter(a=>!a.variant).forEach(a=>{ const p=el.querySelector(`[data-an="${a.id}"]`); if(p) p.textContent = a.anchors[BANDS.findIndex(b=>b[0]===(cs.bands[a.id]||'b'))]; });
+  ['folgen','korr'].forEach(k=>{ const ol=el.querySelector(`[data-tl="${k}"]`); fillLevels(ol,k); markLevels(ol,k,cs[k]); });
+  ASPECTS.filter(a=>!a.variant).forEach(a=>{ const p=el.querySelector(`[data-an="${a.id}"]`); if(!p) return; if(!p.firstChild) p.append(bandList(a)); markBands(p.firstChild, BANDS.findIndex(b=>b[0]===(cs.bands[a.id]||'b')), -1); });
   const box = el.querySelector('[data-res]');
   if(warn){ box.innerHTML = `<p class="privacy">${H(warn)}</p>`; return; }
   if(!cs.shown){ box.innerHTML=''; return; }
