@@ -1424,6 +1424,10 @@ renderAll();
 .ivwrap{max-width:920px}
 .ivempty{max-width:70ch}
 .ivempty ol{padding-left:22px}
+.ivguide{max-width:80ch}
+.ivguide summary{cursor:pointer;font-weight:700;font-size:16px}
+.ivguide .steps{padding-left:22px;margin:10px 0 6px}
+.ivguide .steps li{margin:0 0 10px;line-height:1.5}
 .ivhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px}
 .ivhead label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .ivhead input,.ivhead select,.ivsel{border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;color:var(--ink);min-height:44px}
@@ -1603,7 +1607,7 @@ const STAERKEN_O = ['zentral für den Entscheid','am Rand erwähnt','spielte kei
 const RATE = [['stufen','Die fünf Stufen'],['aufgabe','Aufgabenprofil und Obergrenzen'],['reife','Delegationsreife und Engpass'],['pfad','Entwicklungspfad']];
 const POS = {
   engpass:['Schwächster Punkt begrenzt'], staerken:['Stärken im Modell'], ausgleich:['Ausgleich durch Vertrauen'], fkRecht:['Eigene Befugnis der FK als Grenze']};
-const AFTER = ['Protokoll innerhalb einer Woche erstellt (anonymisiert) und in Anhang G abgelegt','Aufnahme gelöscht','Interview in der Übersicht als «durchgeführt» markiert'];
+const AFTER = ['Protokoll innerhalb einer Woche erstellt (anonymisiert) und in Anhang G abgelegt','Aufnahme gelöscht','Interview in der Übersicht als «durchgeführt» markiert','Word und JSON im Teams-Ordner Projektarbeit / Interviews abgelegt, danach hier gelöscht'];
 const STUFEN_O = [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['?','unklar']];
 
 /* ---------- Speicher ---------- */
@@ -1651,10 +1655,17 @@ if(window.claude && typeof window.claude.use==='function'){
 function msg(t){ const el=document.getElementById('ivMsg'); if(el) el.textContent=t; }
 async function offer(filename, data, copyText){
   if(!DL){
+    try{
+      const blob = data instanceof Blob ? data : new Blob([data], {type: /\.csv$/.test(filename)?'text/csv;charset=utf-8':/\.json$/.test(filename)?'application/json':'application/octet-stream'});
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display='none'; document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+      msg(`«${filename}» wird heruntergeladen. Sie finden die Datei im Download-Ordner des Browsers.`); return;
+    }catch(e){}
     if(copyText!=null){
       try{ await navigator.clipboard.writeText(copyText); msg('Herunterladen ist in dieser Ansicht nicht möglich. Der Inhalt wurde stattdessen in die Zwischenablage kopiert.'); return; }catch(e){}
     }
-    msg('Herunterladen ist in dieser Ansicht nicht möglich. Öffnen Sie die App direkt auf claude.ai im Browser.');
+    msg('Herunterladen ist in dieser Ansicht nicht möglich. Öffnen Sie die Interviewseite delegation.wollebservices.ch im Browser.');
     return;
   }
   try{ await DL.save({filename, data}); msg(`«${filename}» gespeichert.`); }
@@ -1690,15 +1701,11 @@ function render(){
     <label class="btn" style="display:inline-flex;align-items:center">Importieren<input type="file" id="ivImport" accept=".json,application/json" multiple hidden></label>
     <button type="button" class="btn" id="ivCsv" ${ivs.list.length?'':'disabled'}>Gesamtauswertung (CSV)</button></nav>
     <p class="ivmsg" id="ivMsg" role="status" aria-live="polite"></p>`;
+  h += guideBox(!iv);
   if(!iv){
     h += `<div class="panel ivempty"><h2>Interviews führen und festhalten</h2>
       <p>Der Interviewmodus enthält die Leitfäden für Führungspersonen und Mitarbeitende (${H(GUIDE_STAND)}). Das Modell wird im Interview nicht gezeigt. Was über den Leitfaden hinausgeht, ist mit <span class="erg">Ergänzung</span> markiert.</p>
-      <ol><li>Interview anlegen, Kürzel vergeben (FK1, MA1 …), Einwilligung bestätigen.</li>
-      <li>Während des Gesprächs Stichworte notieren und angesprochene Nachfragen abhaken. Die Aufnahme bleibt die Hauptquelle; mit «Zeitmarke» finden Sie wichtige Stellen später wieder.</li>
-      <li>Nach dem Gespräch die genannten Kriterien für den Umfang abhaken und die Fälle A1 und A2 ins Modell einordnen. Das macht nur die interviewende Person.</li>
-      <li>Nach dem Gespräch das Rohprotokoll (Word) und die Daten (JSON) herunterladen und auf SharePoint ablegen. Danach das Interview hier löschen.</li></ol>
-      <p class="privacy">Die Daten bleiben nur in diesem Browser, bis Sie sie exportieren. Keine Namen von Personen oder Organisationen eintragen.</p>
-      <p>Für die Gesamtauswertung die JSON-Dateien aller Gruppenmitglieder importieren und «Gesamtauswertung (CSV)» wählen.</p></div>`;
+      <p>Oben «+ Interview Führungsperson» oder «+ Interview Mitarbeitende» wählen, um zu beginnen.</p></div>`;
     view.innerHTML = h; bindNav(); return;
   }
   const g = GUIDE[iv.rolle];
@@ -1765,6 +1772,16 @@ function render(){
   bindNav(); bindEditor(iv);
   iv.cases && ['A1','A2'].forEach(f=>{ const el=document.getElementById('mini-'+f); if(el) renderMini(el, iv, f); });
   renderMarks(iv); renderAfter(iv); updateBar(iv);
+}
+function guideBox(open){
+  return `<details class="panel ivguide" ${open?'open':''}><summary>Anleitung: Interview in drei Schritten</summary>
+    <ol class="steps">
+      <li><b>Interview online auf unserer Interviewseite führen.</b> <a href="https://delegation.wollebservices.ch/#interviews" target="_blank" rel="noopener">delegation.wollebservices.ch/#interviews</a> im Browser öffnen und während des Gesprächs offen lassen, auch bei Gesprächen per Video. Interview anlegen, Kürzel vergeben (FK1, MA1 …) und die Einwilligung bestätigen. Stichworte notieren und angesprochene Nachfragen abhaken; die Aufnahme bleibt die Hauptquelle.</li>
+      <li><b>Immer im selben Browser bleiben.</b> Interviews werden nur in diesem Browser auf diesem Gerät gespeichert, nicht online und nicht in der Gruppe. Wer mehrere Browser oder Geräte nutzt, prüft vor dem Start, dass es der Browser der Wahl ist. In einem anderen Browser, im privaten Fenster oder nach dem Löschen der Browserdaten ist das Interview nicht mehr da.</li>
+      <li><b>Danach herunterladen und im Teams-Ordner ablegen.</b> Gleich nach dem Gespräch «Rohprotokoll (Word)» und «Daten (JSON)» herunterladen und beide Dateien im Teams-Ordner <a href="https://fhnw365.sharepoint.com/:f:/r/teams/W-CASFhrungskompetenzentwickeln242026_M365-Lerngruppe2_privat/Freigegebene%20Dokumente/Projektarbeit/Interviews?d=w65f459c98f474d8da4e3089038a85f6b&amp;csf=1&amp;web=1&amp;e=EdD2dI" target="_blank" rel="noopener">Projektarbeit / Interviews</a> ablegen. Die JSON-Datei braucht es für die Gesamtauswertung. Erst danach das Interview mit «Aus diesem Browser löschen» entfernen.</li>
+    </ol>
+    <p class="privacy">Keine Namen von Personen oder Organisationen eintragen. Die Dateien landen im Download-Ordner des Browsers. Erscheint keine Datei, die Interviewseite direkt im Browser öffnen, nicht in einer eingebetteten Ansicht.</p>
+  </details>`;
 }
 function chk(iv,k,t){ return `<label class="chk"><input type="checkbox" data-ck="${k}" ${iv.checks[k]?'checked':''}><span>${H(t)}</span></label>`; }
 function qcard(iv,q){
