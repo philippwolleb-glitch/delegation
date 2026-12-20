@@ -1452,6 +1452,11 @@ fieldset.ivbody:disabled{opacity:.45}
 .instr{font-size:14px;color:var(--muted);margin:8px 0}
 .qcard{border-top:1px solid var(--line);padding:14px 0}
 .qcard:first-of-type{border-top:none}
+.qh{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}
+.ivh3{font-size:16px;margin:20px 0 4px}
+.ivlbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.kritgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px}
+.kritgrp .sub3{font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 2px}
 .qtext{font-weight:700;color:var(--ink);margin:0 0 8px}
 .qtext .qid{display:inline-block;min-width:30px;color:var(--blue)}
 .ivta{width:100%;min-height:84px;border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;color:var(--text);resize:vertical}
@@ -1493,11 +1498,11 @@ const OPT_TEAM = ['2–5','6–10','11–20','über 20'];
 const OPT_BRANCHE = ['Öffentliche Verwaltung','Banken, Versicherungen, Finanzen','Industrie, Produktion, Bau','Gesundheit, Soziales','Informatik, Telekommunikation','Handel, Dienstleistungen','Bildung, Forschung','Andere'];
 const OPT_GROESSE = ['1–49','50–249','250–999','1000 und mehr'];
 const SCRIPT_INTRO = (alltag)=>[
-  'Vielen Dank, dass Sie sich Zeit nehmen. Wir sind eine Lerngruppe im CAS Führungskompetenz entwickeln an der FHNW und untersuchen, wie Delegation in der Praxis gelingt. Dazu haben wir ein Modell entwickelt, das Führungskräften helfen soll zu entscheiden, wie weit sie eine bestimmte Aufgabe an eine bestimmte Person übertragen können.',
-  `Das Gespräch hat zwei Teile: Zuerst bitte ich Sie, von konkreten Situationen aus Ihrem ${alltag} zu erzählen. Danach zeige ich Ihnen unser Modell und möchte Ihre ehrliche Einschätzung dazu hören – auch Kritik ist ausdrücklich erwünscht. Es gibt keine richtigen oder falschen Antworten.`,
+  'Vielen Dank, dass Sie sich Zeit nehmen. Wir sind eine Lerngruppe im CAS Führungskompetenz entwickeln an der FHNW und untersuchen, wie Delegation in der Praxis gelingt: was sie fördert, was sie hemmt und woran man entscheidet, wie viel man abgibt.',
+  `Ich bitte Sie vor allem, von konkreten Situationen aus Ihrem ${alltag} zu erzählen. Es gibt keine richtigen oder falschen Antworten – uns interessieren Ihre Erfahrungen.`,
   'Ich würde das Gespräch gern aufnehmen, damit ich nichts Wichtiges verliere. Die Aufnahme wird nach der Protokollierung gelöscht, alle Angaben werden anonymisiert, und Sie können jederzeit abbrechen oder eine Frage auslassen.'];
-const SCRIPT_B = 'Unser Modell geht davon aus, dass es nicht «delegieren oder nicht» gibt, sondern fünf Stufen – vom Ausführen nach Vorgaben bis zur vollen Verantwortung fürs Ergebnis. Welche Stufe passt, hängt erstens von der Aufgabe ab, also davon, wie gravierend und wie korrigierbar ein Fehler wäre. Zweitens hängt es von der Delegationsreife ab: von der Person, der Führungskraft, dem Vertrauen zwischen beiden und der Organisation. Der schwächste Punkt bestimmt die mögliche Stufe. Ich würde gern mit Ihnen schauen, ob das zu Ihren Erfahrungen passt.';
-const SCRIPT_END = 'Vielen Dank für das Gespräch. Wir werten alle Interviews anonymisiert aus und überarbeiten damit unser Modell. Wenn Sie möchten, schicke ich Ihnen im Frühling eine kurze Zusammenfassung der Ergebnisse.';
+const SCRIPT_END = 'Vielen Dank für das Gespräch. Wir werten alle Interviews anonymisiert aus und entwickeln damit unser Modell weiter. Wenn Sie möchten, schicke ich Ihnen im Frühling eine kurze Zusammenfassung der Ergebnisse.';
+const GUIDE_STAND = 'Entwurf vom 04.12.2026 (Teil A Fälle, Teil B Stärken, Teil C Umfang)';
 const P = (l,t,add)=>({l,t,add:!!add});
 
 const GUIDE = {
@@ -1511,7 +1516,7 @@ const GUIDE = {
     {k:'groesse', l:'Grösse der Organisation (Mitarbeitende)', o:OPT_GROESSE},
     {k:'spielraum', l:'Eigener Entscheidungsspielraum', o:['gering','mittel','gross']}],
   A:[
-   {id:'A1', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Sie eine Aufgabe an eine Mitarbeiterin oder einen Mitarbeiter übertragen haben und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
+   {id:'A1', h:'Gelungene Delegation', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Sie eine Aufgabe an eine Mitarbeiterin oder einen Mitarbeiter übertragen haben und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
      P('Aufgabe','Worum ging es genau? Was hätte im schlimmsten Fall schiefgehen können, und wie leicht wäre ein Fehler zu korrigieren gewesen? Wer wusste mehr über die Aufgabe – Sie oder die Person? Gab es Zeitdruck?'),
      P('Umfang','Was durfte die Person selbst entscheiden? Wo mussten Sie zustimmen oder wollten informiert werden? Wer war am Ende für das Ergebnis verantwortlich?'),
      P('Person','Warum gerade diese Person? Was brachte sie mit – fachlich und von der Motivation her?'),
@@ -1520,33 +1525,30 @@ const GUIDE = {
      P('Vertrauen','Welche Rolle hat Ihr Vertrauen in die Person gespielt? Worauf beruhte es?'),
      P('Organisation','Was hat im Umfeld geholfen – zum Beispiel klar geregelte Befugnisse, Ihr eigener Spielraum, das Vorbild Ihrer Vorgesetzten oder der Umgang mit Fehlern?'),
      P('Ergebnis','Was hat die Delegation gebracht – für Sie, für die Person, für die Arbeit?')]},
-   {id:'A2', q:'Denken Sie jetzt an eine Situation, in der eine Delegation nicht gut gelungen ist – oder in der Sie bewusst nicht delegiert haben, obwohl es möglich gewesen wäre. Was ist da passiert?', p:[
+   {id:'A2', h:'Misslungene oder schwierige Delegation', q:'Denken Sie jetzt an eine Situation, in der eine Delegation nicht gut gelungen ist – oder in der Sie bewusst nicht delegiert haben, obwohl es möglich gewesen wäre. Was ist da passiert?', p:[
      P('Ursache','Was genau hat nicht funktioniert? Woran lag es aus Ihrer Sicht – an der Aufgabe, an der Person, an Ihnen, an der Zusammenarbeit oder an den Rahmenbedingungen?'),
      P('Umfang','War es eher zu viel oder zu wenig Verantwortung für die Person?'),
      P('Stärken','Passte die Aufgabe zu den Stärken der Person?'),
      P('Bremsen','Was hat Sie gebremst, mehr abzugeben – zum Beispiel Zeit, Perfektionismus, Sorge um das Ergebnis oder Angst vor Kontrollverlust?'),
      P('Lernen','Was hätte es gebraucht, damit es gelingt? Was würden Sie heute anders machen?')]},
-   {id:'A3', q:'Gibt es Aufgaben, die Sie grundsätzlich nicht delegieren? Warum nicht?', p:[]}],
+   {id:'A3', h:'Grenzen', q:'Gibt es Aufgaben, die Sie grundsätzlich nicht delegieren? Warum nicht?', p:[]}],
   B:[
-   {id:'B1', q:'Wenn Sie den gelungenen Fall aus Teil A anschauen: Auf welcher Stufe lag die Delegation damals?', check:true, p:[
-     P('Durchgehen','Gemeinsam kurz durchgehen: Welche Obergrenze ergibt sich aus der Aufgabe? Welcher Teilaspekt der Delegationsreife wäre der Engpass gewesen? Welche Stufe würde das Modell also empfehlen?')]},
-   {id:'B2', q:'Passt das Ergebnis des Modells zu Ihrer Erfahrung? Wo nicht – und warum?', p:[
-     P('Fall A2','Hätte das Modell geholfen, das Problem früher zu erkennen?')]},
-   {id:'B3', q:'Was ist an dem Modell unklar oder schwer verständlich?', rate:true, p:[
-     P('Begriffe','Delegationsstufe, Delegationsreife, Engpass'),
-     P('Obergrenzen','Tabelle der Obergrenzen'),
-     P('Stufen','Abgrenzung der Stufen 3, 4 und 5')]},
-   {id:'B4', q:'Fehlt etwas, das in Ihren Fällen wichtig war? Ist etwas überflüssig?', pos:true, p:[
-     P('Engpass','Leuchtet Ihnen ein, dass der schwächste Punkt die Stufe begrenzt?'),
-     P('Stärken','Sollte der Einsatz von Stärken im Modell ausdrücklich vorkommen – oder genügt es, wenn er bei der Einschätzung der Person mitberücksichtigt wird?'),
-     P('Ausgleich','Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', true),
-     P('Eigene Befugnis','Sollte das Modell berücksichtigen, ob Sie selbst über die Aufgabe entscheiden dürfen?', true)]},
-   {id:'B5', q:'Würden Sie ein solches Modell in Ihrem Führungsalltag nutzen? In welchen Situationen – und was müsste anders sein, damit Sie es tun?', p:[
-     P('Gemeinsam','Wäre es für Sie sinnvoll, die Einschätzung gemeinsam mit der Person zu machen statt allein?'),
-     P('Aufwand','Wie viel Aufwand wäre für Sie vertretbar?')]}],
+   {id:'B1', q:'Woran erkennen Sie die Stärken Ihrer Mitarbeitenden?', p:[
+     P('Gespräch','Sprechen Sie mit ihnen darüber, zum Beispiel im Mitarbeitendengespräch?')]},
+   {id:'B2', q:'Wie berücksichtigen Sie diese Stärken, wenn Sie Aufgaben übertragen? Können Sie ein Beispiel nennen?', p:[
+     P('Bewusst','Übertragen Sie Aufgaben auch bewusst, damit jemand eine Stärke einsetzen oder ausbauen kann?'),
+     P('Wirkung','Was haben Sie beobachtet, wenn eine Aufgabe gut oder gar nicht zu den Stärken der Person passte – bei Ergebnis, Motivation, Selbstständigkeit?'),
+     P('Ausgleich','Kann eine besondere Stärke ausgleichen, dass jemand noch wenig Erfahrung hat?')]},
+   {id:'B3', q:'Und Ihre eigenen Stärken: Beeinflussen sie, was Sie abgeben und was Sie behalten?', p:[
+     P('Behalten','Geben Sie Aufgaben, die Sie selbst besonders gut können, eher ungern ab?')]}],
   C:[
-   {id:'C1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
-   {id:'C2', q:'Wenn Sie einer Kollegin oder einem Kollegen einen einzigen Tipp zum Delegieren geben müssten – welcher wäre das?', p:[]}]
+   {id:'C1', q:'Wenn Sie an Ihre Fälle denken: Woran machen Sie fest, wie viel Sie bei einer Aufgabe abgeben – nur ausführen lassen, mitentscheiden lassen oder ganz übertragen?', p:[
+     P('Gewicht','Was ist dabei am wichtigsten – die Aufgabe, die Person, Ihr Vertrauen, die Rahmenbedingungen?'),
+     P('Mehr abgeben','Wie gehen Sie vor, wenn Sie mehr abgeben möchten als bisher?')]},
+   {id:'C2', q:'Was würde Ihnen helfen, solche Entscheide besser oder schneller zu treffen?', p:[]}],
+  D:[
+   {id:'D1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
+   {id:'D2', q:'Wenn Sie einer Kollegin oder einem Kollegen einen einzigen Tipp zum Delegieren geben müssten – welcher wäre das?', p:[]}]
  },
  MA:{
   title:'Interview mit einer Mitarbeiterin oder einem Mitarbeiter', alltag:'Arbeitsalltag',
@@ -1557,7 +1559,7 @@ const GUIDE = {
     {k:'branche', l:'Branche', o:OPT_BRANCHE},
     {k:'groesse', l:'Grösse der Organisation (Mitarbeitende)', o:OPT_GROESSE}],
   A:[
-   {id:'A1', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Ihnen Ihre Führungsperson eine Aufgabe oder Verantwortung übertragen hat und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
+   {id:'A1', h:'Gelungene Delegation', q:'Denken Sie an eine Situation aus den letzten zwölf Monaten, in der Ihnen Ihre Führungsperson eine Aufgabe oder Verantwortung übertragen hat und das gut gelungen ist. Erzählen Sie bitte: Was ist passiert?', p:[
      P('Aufgabe','Worum ging es genau? Was hätte schiefgehen können, und wie leicht wäre ein Fehler zu korrigieren gewesen? Wer wusste mehr über die Aufgabe – Sie oder Ihre Führungsperson?'),
      P('Umfang','Was durften Sie selbst entscheiden? Wo mussten Sie nachfragen oder informieren? Wer war am Ende für das Ergebnis verantwortlich?'),
      P('Sie selbst','Warum, glauben Sie, wurden gerade Sie ausgewählt? Wollten Sie die Aufgabe übernehmen?'),
@@ -1566,38 +1568,41 @@ const GUIDE = {
      P('Vertrauen','Woran haben Sie gemerkt, dass Ihnen vertraut wird – oder nicht?'),
      P('Organisation','Was hat geholfen – zum Beispiel klar geregelte Befugnisse, Zugang zu Informationen und Ressourcen oder der Umgang mit Fehlern im Betrieb?'),
      P('Ergebnis','Was hat Ihnen das gebracht – zum Beispiel neue Fähigkeiten, Selbstvertrauen, Motivation?')]},
-   {id:'A2', q:'Denken Sie jetzt an eine Situation, in der eine Übertragung nicht gut funktioniert hat – oder in der Sie gern mehr Verantwortung übernommen hätten, aber nicht durften. Was ist da passiert?', p:[
+   {id:'A2', h:'Misslungene oder schwierige Delegation', q:'Denken Sie jetzt an eine Situation, in der eine Übertragung nicht gut funktioniert hat – oder in der Sie gern mehr Verantwortung übernommen hätten, aber nicht durften. Was ist da passiert?', p:[
      P('Ursache','Was genau hat nicht funktioniert? Woran lag es aus Ihrer Sicht – an der Aufgabe, an Ihnen, an Ihrer Führungsperson, an der Zusammenarbeit oder an den Rahmenbedingungen?'),
      P('Umfang','War es eher zu viel oder zu wenig Verantwortung? Haben Sie sich über- oder unterfordert gefühlt?'),
      P('Stärken','Passte die Aufgabe zu Ihren Stärken?'),
      P('Unterstützung','Konnten Sie Unterstützung holen, als es schwierig wurde? Wie wurde mit Fehlern umgegangen?'),
      P('Lernen','Was hätten Sie gebraucht, damit es gelingt?')]}],
   B:[
-   {id:'B1', q:'Wenn Sie den gelungenen Fall aus Teil A anschauen: Auf welcher Stufe lag die Delegation damals?', check:true, p:[
-     P('Durchgehen','Gemeinsam kurz durchgehen: Welche Obergrenze ergibt sich aus der Aufgabe? Wo sehen Sie bei sich, bei Ihrer Führungsperson, im Vertrauen oder in der Organisation den Engpass? Welche Stufe würde das Modell also empfehlen?'),
-     P('Vollform','Die Person schätzt alle Teilaspekte selbst ein (Spalte «MA» des Delegations-Checks).', true)]},
-   {id:'B2', q:'Passt das Ergebnis des Modells zu Ihrer Erfahrung? Wo nicht – und warum?', p:[
-     P('Fall A2','Dasselbe kurz mit dem Fall aus A2.')]},
-   {id:'B3', q:'Was ist an dem Modell unklar oder schwer verständlich?', rate:true, p:[]},
-   {id:'B4', q:'Fehlt etwas, das aus Sicht von Mitarbeitenden wichtig ist? Ist etwas überflüssig?', pos:true, p:[
-     P('Stärken','Sollte der Einsatz von Stärken im Modell ausdrücklich vorkommen?'),
-     P('Engpass','Leuchtet Ihnen ein, dass der schwächste Punkt die Stufe begrenzt?'),
-     P('Ausgleich','Kann hohes Vertrauen eine mittlere Kompetenz oder Motivation ausgleichen?', true)]},
-   {id:'B5', q:'Fänden Sie es hilfreich, wenn Ihre Führungsperson ein solches Modell nutzt – oder es gemeinsam mit Ihnen ausfüllt? Was würde sich für Sie dadurch ändern?', p:[
-     P('Abweichung','Wie würden Sie sich fühlen, wenn Ihre Führungsperson Sie einschätzt – und Ihre Einschätzung weicht davon ab?')]}],
+   {id:'B1', q:'Was können Sie bei der Arbeit besonders gut, und was machen Sie gern?', p:[
+     P('Wissen der FK','Weiss Ihre Führungsperson davon? Woran merken Sie das?')]},
+   {id:'B2', q:'Erzählen Sie von einer übertragenen Aufgabe, bei der Sie Ihre Stärken richtig einsetzen konnten. Was hat das bewirkt?', p:[
+     P('Wirkung','Zum Beispiel bei Ergebnis, Motivation, Selbstvertrauen oder Ihrer Bereitschaft, mehr Verantwortung zu übernehmen'),
+     P('Umgekehrt','Wie war es bei einer Aufgabe, die gar nicht zu Ihren Stärken passte?')]},
+   {id:'B3', q:'Was wünschen Sie sich von Ihrer Führungsperson, damit Ihre Stärken beim Delegieren besser genutzt werden?', p:[]}],
   C:[
-   {id:'C1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
-   {id:'C2', q:'Was sollten Führungspersonen beim Delegieren aus Ihrer Sicht unbedingt beachten?', p:[]}]
+   {id:'C1', q:'Woran merken Sie, wie viel Ihnen bei einer Aufgabe übertragen wird – ob Sie nur ausführen, mitentscheiden oder die volle Verantwortung tragen?', p:[
+     P('Klarheit','Ist Ihnen das jeweils klar, oder müssen Sie es selbst herausfinden?'),
+     P('Abhängig von','Wovon hängt es aus Ihrer Sicht ab, ob Sie mehr Verantwortung bekommen?')]},
+   {id:'C2', q:'Was müsste Ihre Führungsperson tun, damit Sie den passenden Umfang an Verantwortung bekommen?', p:[]}],
+  D:[
+   {id:'D1', q:'Gibt es etwas zum Thema Delegation, das wir nicht angesprochen haben und das Ihnen wichtig ist?', p:[]},
+   {id:'D2', q:'Was sollten Führungspersonen beim Delegieren aus Ihrer Sicht unbedingt beachten?', p:[]}]
  }
 };
-const PARTS = [['E','Einstieg',5],['A','Teil A',20],['B','Teil B',15],['C','Abschluss',5]];
+const PARTS = [['E','Einstieg',5],['A','Teil A',20],['B','Teil B',7],['C','Teil C',5],['D','Abschluss',3]];
+const SECS = {A:'Teil A · Fallschilderungen', B:'Teil B · Stärken', C:'Teil C · Wie viel wird abgegeben?', D:'Abschluss'};
+/* Kriterien für den Umfang – Codierung nach dem Interview, abgestimmt auf die Bausteine des Modells */
+const KRIT = [
+  ['folgen','Folgen eines Fehlers, Risiko','Aufgabe'],['korr','Korrigierbarkeit','Aufgabe'],['neu','Neuheit der Aufgabe','Aufgabe'],['rot','Rechtliche Vorgaben, Regulierung','Aufgabe'],['wissen','Wer mehr weiss','Aufgabe'],['zeitdruck','Zeitdruck','Aufgabe'],
+  ['komp','Kompetenz, Erfahrung der Person','Person'],['mot','Motivation, Wille der Person','Person'],['zeitMA','Zeit der Person','Person'],['staerken','Stärken der Person','Person'],
+  ['bereit','Bereitschaft der FK abzugeben','Führungsperson'],['steuer','Begleiten, Steuern, Kontrolle','Führungsperson'],['kap','Zeit, Kapazität der FK','Führungsperson'],['fkRecht','Eigener Spielraum, Befugnis der FK','Führungsperson'],
+  ['vertr','Vertrauen','Beziehung'],['org','Befugnisse, Regeln, Fehlerkultur','Organisation'],['bewaehrt','Bisherige Erfahrung mit der Person','Verlauf']];
+const STAERKEN_O = ['zentral für den Entscheid','am Rand erwähnt','spielte keine Rolle'];
 const RATE = [['stufen','Die fünf Stufen'],['aufgabe','Aufgabenprofil und Obergrenzen'],['reife','Delegationsreife und Engpass'],['pfad','Entwicklungspfad']];
-const RATE_O = ['klar und plausibel','teilweise','unklar oder nicht plausibel','nicht besprochen'];
 const POS = {
-  engpass:['Schwächster Punkt begrenzt', ['leuchtet ein','teilweise','leuchtet nicht ein']],
-  staerken:['Stärken im Modell', ['als eigene Dimension','bei der Person mitberücksichtigen','unentschieden']],
-  ausgleich:['Ausgleich durch Vertrauen', ['ja','nein','unentschieden']],
-  fkRecht:['Eigene Befugnis der FK als Grenze', ['ja','nein','unentschieden']]};
+  engpass:['Schwächster Punkt begrenzt'], staerken:['Stärken im Modell'], ausgleich:['Ausgleich durch Vertrauen'], fkRecht:['Eigene Befugnis der FK als Grenze']};
 const AFTER = ['Protokoll innerhalb einer Woche erstellt (anonymisiert) und in Anhang G abgelegt','Aufnahme gelöscht','Interview in der Übersicht als «durchgeführt» markiert'];
 const STUFEN_O = [['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['?','unklar']];
 
@@ -1618,10 +1623,24 @@ function cur(){ return ivs.list.find(x=>x.id===ivs.current) || null; }
 function nextCode(role){ let n=1; while(ivs.list.some(x=>x.kuerzel===role+n)) n++; return role+n; }
 function newCase(){ return {damals:'', richtig:'', folgen:'mittel', korr:'leicht', neu:false, rot:false, fkRecht:false, wissen:false, bands:{komp:'b',mot:'b',bereit:'b',steuer:'b',vertr:'b',org:'b'}, shown:false}; }
 function newIv(role){
-  return {v:1, id:'iv'+Date.now(), rolle:role, kuerzel:nextCode(role), datum:today(), interviewer:'', fallId:'', einwilligung:false,
-    stich:{}, notes:{}, probes:{}, checks:{}, marks:[], parts:{E:0,A:0,B:0,C:0}, active:'E',
-    cases:{A1:newCase(), A2:newCase()}, rate:{}, pos:{}, summary:false, created:new Date().toISOString(), updated:new Date().toISOString()};
+  return {v:2, id:'iv'+Date.now(), rolle:role, kuerzel:nextCode(role), datum:today(), interviewer:'', fallId:'', einwilligung:false,
+    stich:{}, notes:{}, probes:{}, checks:{}, marks:[], parts:{E:0,A:0,B:0,C:0,D:0}, active:'E',
+    cases:{A1:newCase(), A2:newCase()}, krit:[], kritText:'', staerkenRolle:'', summary:false, created:new Date().toISOString(), updated:new Date().toISOString()};
 }
+/* Interviews aus der Fassung mit Modell-Feedback: alte Notizen zu B und C getrennt aufbewahren */
+function migrate(iv){
+  if(!iv || iv.v>=2) return iv;
+  const old = {};
+  Object.keys(iv.notes||{}).forEach(k=>{ if(/^[BC]/.test(k)){ old[k]=iv.notes[k]; delete iv.notes[k]; } });
+  iv.legacy = {notes:old, rate:iv.rate||{}, pos:iv.pos||{}, abschlussSek:(iv.parts||{}).C||0};
+  Object.keys(iv.probes||{}).forEach(k=>{ if(/^[BC]/.test(k)) delete iv.probes[k]; });
+  iv.parts = Object.assign({E:0,A:0,B:0,C:0,D:0}, iv.parts||{}); iv.parts.D = iv.parts.C||0; iv.parts.B = 0; iv.parts.C = 0;
+  if(iv.active==='C') iv.active='D';
+  iv.krit = iv.krit||[]; iv.kritText = iv.kritText||''; iv.staerkenRolle = iv.staerkenRolle||'';
+  delete iv.rate; delete iv.pos; iv.v = 2;
+  return iv;
+}
+ivs.list.forEach(migrate);
 function touch(iv){ iv.updated = new Date().toISOString(); ivSave(); }
 
 /* ---------- Downloads ---------- */
@@ -1673,10 +1692,10 @@ function render(){
     <p class="ivmsg" id="ivMsg" role="status" aria-live="polite"></p>`;
   if(!iv){
     h += `<div class="panel ivempty"><h2>Interviews führen und festhalten</h2>
-      <p>Der Interviewmodus enthält die Leitfäden V2 vom 04.12.2026 für Führungspersonen und Mitarbeitende. Ergänzungen gegenüber dem Word-Leitfaden sind mit <span class="erg">Ergänzung</span> markiert.</p>
+      <p>Der Interviewmodus enthält die Leitfäden für Führungspersonen und Mitarbeitende (${H(GUIDE_STAND)}). Das Modell wird im Interview nicht gezeigt. Was über den Leitfaden hinausgeht, ist mit <span class="erg">Ergänzung</span> markiert.</p>
       <ol><li>Interview anlegen, Kürzel vergeben (FK1, MA1 …), Einwilligung bestätigen.</li>
       <li>Während des Gesprächs Stichworte notieren und angesprochene Nachfragen abhaken. Die Aufnahme bleibt die Hauptquelle; mit «Zeitmarke» finden Sie wichtige Stellen später wieder.</li>
-      <li>In Teil B zuerst «Stufe damals» und «richtige Stufe» festhalten, dann den Fall mit dem Modell durchgehen.</li>
+      <li>Nach dem Gespräch die genannten Kriterien für den Umfang abhaken und die Fälle A1 und A2 ins Modell einordnen. Das macht nur die interviewende Person.</li>
       <li>Nach dem Gespräch das Rohprotokoll (Word) und die Daten (JSON) herunterladen und auf SharePoint ablegen. Danach das Interview hier löschen.</li></ol>
       <p class="privacy">Die Daten bleiben nur in diesem Browser, bis Sie sie exportieren. Keine Namen von Personen oder Organisationen eintragen.</p>
       <p>Für die Gesamtauswertung die JSON-Dateien aller Gruppenmitglieder importieren und «Gesamtauswertung (CSV)» wählen.</p></div>`;
@@ -1713,20 +1732,34 @@ function render(){
   </section>`;
 
   h += `<fieldset class="ivbody" ${iv.einwilligung?'':'disabled'}>`;
-  h += `<section class="panel ivsec" data-sec="A"><h2>Teil A · Fallschilderungen <span class="min">ca. 20 Minuten</span></h2>
-    <p class="instr">Leitfragen immer stellen. Nachfragen nur, wenn die Person das Thema nicht von sich aus anspricht; angesprochene Themen abhaken.</p>
+  h += `<section class="panel ivsec" data-sec="A"><h2>${SECS.A} <span class="min">ca. 20 Minuten</span></h2>
+    <p class="instr">Leitfragen immer stellen. Nachfragen nur, wenn die Person das Thema nicht von sich aus anspricht; angesprochene Themen abhaken. Immer nach konkreten Beispielen fragen. Das Modell nicht zeigen.</p>
     ${g.A.map(q=>qcard(iv,q)).join('')}</section>`;
-  h += `<section class="panel ivsec" data-sec="B"><h2>Teil B · Modell-Feedback <span class="min">ca. 15 Minuten</span></h2>
-    <p class="instr">Handout «Maturitätsmodell auf einen Blick» geben. Das Modell in höchstens zwei Minuten erklären, nicht verteidigen.</p>
-    <div class="script"><p>${H(SCRIPT_B)}</p></div>
+  h += `<section class="panel ivsec" data-sec="B"><h2>${SECS.B} <span class="min">ca. 7 Minuten</span></h2>
+    <p class="instr">Stärken = was eine Person besonders gut kann und gern macht. Falls die Person in Teil A schon viel dazu gesagt hat, hier nur noch ergänzen.</p>
     ${g.B.map(q=>qcard(iv,q)).join('')}</section>`;
-  h += `<section class="panel ivsec" data-sec="C"><h2>Abschluss <span class="min">ca. 5 Minuten</span></h2>
-    ${g.C.map(q=>qcard(iv,q)).join('')}
+  h += `<section class="panel ivsec" data-sec="C"><h2>${SECS.C} <span class="min">ca. 5 Minuten</span></h2>
+    <p class="instr">Ohne Modell oder Vorlage fragen. ${iv.rolle==='MA'?'Ziel ist zu erfahren, wie Mitarbeitende den Umfang der Übertragung erleben.':'Ziel ist zu erfahren, nach welchen Kriterien in der Praxis entschieden wird.'}</p>
+    ${g.C.map(q=>qcard(iv,q)).join('')}</section>`;
+  h += `<section class="panel ivsec" data-sec="D"><h2>${SECS.D} <span class="min">ca. 3 Minuten</span></h2>
+    ${g.D.map(q=>qcard(iv,q)).join('')}
     <div class="script"><p>${H(SCRIPT_END)}</p></div>
     ${chk(iv,'c1','Aufnahme stoppen')}
     <label class="chk"><input type="checkbox" data-f="summary" ${iv.summary?'checked':''}><span>Person wünscht eine Zusammenfassung der Ergebnisse</span></label></section>`;
   h += `<section class="panel ivsec"><h2>Zeitmarken</h2><p class="instr">Stellen, die Sie in der Aufnahme wiederfinden wollen.</p><ul class="marks" id="ivMarks"></ul></section>`;
-  h += `<section class="panel ivsec"><h2>Nach dem Interview</h2><div id="ivAfter"></div>${AFTER.map((t,i)=>chk(iv,'n'+i,t)).join('')}</section>`;
+  h += `<section class="panel ivsec"><h2>Nach dem Interview</h2>
+    <h3 class="ivh3">Genannte Kriterien für den Umfang</h3>
+    <p class="instr">Laut Leitfaden kurz festhalten: Woran macht die Person fest, wie viel abgegeben wird? Aus Teil A und C abhaken. Die Gruppierung folgt den Bausteinen des Modells <span class="erg">Ergänzung</span></p>
+    <div class="kritgrid">${[...new Set(KRIT.map(k=>k[2]))].map(gr=>`<div class="kritgrp"><p class="sub3">${H(gr)}</p>${KRIT.filter(k=>k[2]===gr).map(([k,l])=>`<label class="chk"><input type="checkbox" data-kr="${k}" ${iv.krit.includes(k)?'checked':''}><span>${H(l)}</span></label>`).join('')}</div>`).join('')}</div>
+    <label class="ivlbl" for="ivKritText">Weitere Kriterien, die im Modell nicht vorkommen</label>
+    <textarea class="ivta" id="ivKritText" data-f="kritText" rows="2" placeholder="Stichworte">${H(iv.kritText||'')}</textarea>
+    <div class="gridq" style="margin-top:10px"><label for="ivStRolle">Rolle der Stärken beim Delegieren (Teil A und B) <span class="erg">Ergänzung</span></label><select class="ivsel" id="ivStRolle" data-f="staerkenRolle"><option value="">–</option>${STAERKEN_O.map(o=>`<option ${iv.staerkenRolle===o?'selected':''}>${H(o)}</option>`).join('')}</select></div>
+    <h3 class="ivh3">Fälle ins Modell einordnen <span class="erg">Ergänzung</span></h3>
+    <p class="instr">Macht die interviewende Person nach dem Gespräch anhand von Notizen und Aufnahme. Zuerst festhalten, welche Stufe die Person geschildert hat und welche sie für richtig hielt, dann das Modell rechnen lassen. So zeigt die Auswertung, wo das Modell von der Praxis abweicht.</p>
+    <div class="mini" id="mini-A1"></div><div class="mini" id="mini-A2"></div>
+    <h3 class="ivh3">Vergleich</h3><div id="ivAfter"></div>
+    <h3 class="ivh3">Abschliessen</h3>${AFTER.map((t,i)=>chk(iv,'n'+i,t)).join('')}</section>`;
+  if(iv.legacy) h += `<section class="panel ivsec"><h2>Notizen aus der früheren Leitfaden-Fassung</h2><p class="instr">Dieses Interview wurde mit der Fassung mit Modell-Feedback erfasst. Die Notizen bleiben erhalten und erscheinen im Rohprotokoll.</p>${Object.entries(iv.legacy.notes||{}).map(([k,v])=>`<p><b>${H(k)}</b> ${H(v)}</p>`).join('')||'<p class="instr">keine</p>'}</section>`;
   h += `</fieldset></div>`;
   view.innerHTML = h;
   bindNav(); bindEditor(iv);
@@ -1736,29 +1769,20 @@ function render(){
 function chk(iv,k,t){ return `<label class="chk"><input type="checkbox" data-ck="${k}" ${iv.checks[k]?'checked':''}><span>${H(t)}</span></label>`; }
 function qcard(iv,q){
   const done = iv.probes[q.id] || [];
-  let h = `<div class="qcard"><p class="qtext"><span class="qid">${q.id}</span> ${H(q.q)}</p>`;
-  if(q.check){
-    h += `<div class="mini" id="mini-A1"></div><p class="instr">Falls Zeit bleibt, auch den Fall aus A2 durchgehen <span class="erg">Ergänzung</span></p><div class="mini" id="mini-A2"></div>`;
-  }
+  let h = `<div class="qcard">${q.h?`<p class="qh">${H(q.id)} ${H(q.h)}</p>`:''}<p class="qtext"><span class="qid">${q.id}</span> ${H(q.q)}</p>`;
   h += `<textarea class="ivta" data-note="${q.id}" rows="3" aria-label="Notizen zu ${q.id}" placeholder="Stichworte, keine Namen">${H(iv.notes[q.id]||'')}</textarea>`;
   if(q.p.length) h += `<ul class="probes">${q.p.map((p,i)=>`<li><label><input type="checkbox" data-pr="${q.id}" data-i="${i}" ${done.includes(i)?'checked':''}><span><b>${H(p.l)}:</b> ${H(p.t)}${p.add?'<span class="erg">Ergänzung</span>':''}</span></label></li>`).join('')}</ul>`;
-  if(q.rate){
-    h += `<p class="instr" style="margin-top:12px"><b>Kurzbewertung der Bausteine</b> <span class="erg">Ergänzung</span></p><div class="gridq">${RATE.map(([k,l])=>`<label for="rt-${k}">${H(l)}</label><select class="ivsel" id="rt-${k}" data-rate="${k}"><option value="">–</option>${RATE_O.map(o=>`<option ${iv.rate[k]===o?'selected':''}>${H(o)}</option>`).join('')}</select>`).join('')}</div>`;
-  }
-  if(q.pos){
-    const keys = ['engpass','staerken','ausgleich'].concat(iv.rolle==='FK'?['fkRecht']:[]);
-    h += `<p class="instr" style="margin-top:12px"><b>Haltung der Person</b> <span class="erg">Ergänzung</span></p><div class="gridq">${keys.map(k=>`<label for="ps-${k}">${H(POS[k][0])}</label><select class="ivsel" id="ps-${k}" data-pos="${k}"><option value="">–</option>${POS[k][1].map(o=>`<option ${iv.pos[k]===o?'selected':''}>${H(o)}</option>`).join('')}</select>`).join('')}</div>`;
-  }
   return h + `</div>`;
 }
 
 /* Fall im Modell durchgehen */
 function renderMini(el, iv, f){
   const cs = iv.cases[f] || (iv.cases[f] = newCase());
-  const who = iv.rolle==='MA' ? 'Einschätzung der Person (Vollform)' : 'Einschätzung der Führungsperson';
-  el.innerHTML = `<h3>Fall ${f}</h3>
-    <div class="q"><div class="lbl">Stufe damals</div><div class="seg wide" data-s="damals"></div></div>
-    <div class="q"><div class="lbl">Richtige Stufe aus heutiger Sicht<small>vor der Modellstufe fragen <span class="erg">Ergänzung</span></small></div><div class="seg wide" data-s="richtig"></div></div>
+  const who = iv.rolle==='MA' ? 'wie die Person sich und das Umfeld schildert' : 'wie die Führungsperson die Lage schildert';
+  const qa = (GUIDE[iv.rolle].A.find(q=>q.id===f)||{}).h||'';
+  el.innerHTML = `<h3>Fall ${f} · ${H(qa)}</h3>
+    <div class="q"><div class="lbl">Stufe damals<small>wie geschildert</small></div><div class="seg wide" data-s="damals"></div></div>
+    <div class="q"><div class="lbl">Stufe, die die Person für richtig hielt<small>aus A2 «zu viel oder zu wenig» bzw. «heute anders»; sonst «unklar»</small></div><div class="seg wide" data-s="richtig"></div></div>
     <p class="sub3">Aufgabe</p>
     <div class="q"><div class="lbl">Folgen eines Fehlers</div><div class="seg" data-s="folgen"></div></div><ol class="bands wide" data-tl="folgen"></ol>
     <div class="q"><div class="lbl">Korrigierbarkeit</div><div class="seg" data-s="korr"></div></div><ol class="bands wide" data-tl="korr"></ol>
@@ -1777,7 +1801,7 @@ function renderMini(el, iv, f){
     segment(el.querySelector(`[data-b="${a.id}"]`), `iv-${f}-${a.id}`, BANDS, cs.bands[a.id]||'b', v=>{cs.bands[a.id]=v; upd();});
   });
   el.querySelector('[data-show]').addEventListener('click',()=>{
-    if(!cs.damals || !cs.richtig){ miniResult(el, iv, f, 'Bitte zuerst «Stufe damals» und «richtige Stufe» festhalten. So beeinflusst das Modell die Antwort nicht.'); return; }
+    if(!cs.damals || !cs.richtig){ miniResult(el, iv, f, 'Bitte zuerst «Stufe damals» und «richtige Stufe» festhalten. So beeinflusst das Modell die Einordnung nicht.'); return; }
     cs.shown = true; el.querySelector('[data-tocheck]').hidden = false; upd();
   });
   el.querySelector('[data-tocheck]').addEventListener('click',()=>{
@@ -1797,7 +1821,7 @@ function miniResult(el, iv, f, warn){
   if(warn){ box.innerHTML = `<p class="privacy">${H(warn)}</p>`; return; }
   if(!cs.shown){ box.innerHTML=''; return; }
   const x = modelFor(cs), s = caseSummary(cs);
-  const cmp = s.diff==null ? 'Die richtige Stufe ist unklar.' : s.diff===0 ? 'Das Modell trifft die Stufe, die die Person heute für richtig hält.' : `Das Modell liegt ${Math.abs(s.diff)} Stufe${Math.abs(s.diff)>1?'n':''} ${s.diff>0?'höher':'tiefer'} als die Stufe, die die Person heute für richtig hält.`;
+  const cmp = s.diff==null ? 'Die richtige Stufe ist unklar.' : s.diff===0 ? 'Das Modell trifft die Stufe, die die Person für richtig hielt.' : `Das Modell liegt ${Math.abs(s.diff)} Stufe${Math.abs(s.diff)>1?'n':''} ${s.diff>0?'höher':'tiefer'} als die Stufe, die die Person für richtig hielt.`;
   box.innerHTML = `<div class="mres"><span class="big2">Modell: Stufe ${x.res} · ${H(STUFEN[x.res].name)}</span>
     <p>Grenze Aufgabe ${x.t} · Grenze Reife ${x.r} · Engpass: ${H(s.engpass)}${x.floorUsed?' · Untergrenze 2 angewendet':''}</p>
     <p>Damals: ${H(cs.damals==='?'?'unklar':cs.damals)} · richtig: ${H(cs.richtig==='?'?'unklar':cs.richtig)}. ${H(cmp)}</p></div>`;
@@ -1813,7 +1837,7 @@ function renderMarks(iv){
 function renderAfter(iv){
   const el = document.getElementById('ivAfter'); if(!el) return;
   const rows = ['A1','A2'].map(f=>{ const cs=iv.cases[f], s=caseSummary(cs); if(!cs || (!cs.damals && !cs.shown)) return ''; return `<tr><td>${f}</td><td>${H(cs.damals==='?'?'unklar':cs.damals||'–')}</td><td>${H(cs.richtig==='?'?'unklar':cs.richtig||'–')}</td><td>${s?s.model:'–'}</td><td>${s?H(s.engpass):'–'}</td><td>${s&&s.diff!=null?(s.diff>0?'+':'')+s.diff:'–'}</td></tr>`; }).join('');
-  el.innerHTML = rows ? `<p class="instr">Wird aus Teil B übernommen.</p><div class="tblwrap"><table class="cmp"><thead><tr><th>Fall</th><th>Stufe damals</th><th>richtig</th><th>Modell</th><th>Engpass</th><th>Modell − richtig</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="instr">Sobald in Teil B Stufen erfasst sind, erscheint hier der Vergleich.</p>';
+  el.innerHTML = rows ? `<p class="instr">Aus der Einordnung oben.</p><div class="tblwrap"><table class="cmp"><thead><tr><th>Fall</th><th>Stufe damals</th><th>für richtig gehalten</th><th>Modell</th><th>Engpass</th><th>Modell − richtig</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="instr">Sobald oben Stufen erfasst sind, erscheint hier der Vergleich.</p>';
 }
 
 function total(iv){ return PARTS.reduce((a,[k])=>a+(iv.parts[k]||0),0); }
@@ -1845,7 +1869,7 @@ function bindNav(){
       try{
         const o = JSON.parse(await file.text());
         const arr = Array.isArray(o) ? o : [o];
-        arr.forEach(x=>{ if(x && x.id && (x.rolle==='FK'||x.rolle==='MA') && x.parts && x.cases){ ivs.list = ivs.list.filter(y=>y.id!==x.id); ivs.list.push(x); n++; } else bad++; });
+        arr.forEach(x=>{ if(x && x.id && (x.rolle==='FK'||x.rolle==='MA') && x.parts && x.cases){ migrate(x); ivs.list = ivs.list.filter(y=>y.id!==x.id); ivs.list.push(x); n++; } else bad++; });
       }catch(e){ bad++; }
     }
     ivSave(true); render();
@@ -1855,7 +1879,7 @@ function bindNav(){
 }
 function bindEditor(iv){
   view.querySelectorAll('[data-f]').forEach(inp=>{
-    const ev = inp.type==='checkbox' ? 'change' : 'input';
+    const ev = inp.type==='checkbox' || inp.tagName==='SELECT' ? 'change' : 'input';
     inp.addEventListener(ev,()=>{
       const k = inp.dataset.f; iv[k] = inp.type==='checkbox' ? inp.checked : inp.value; touch(iv);
       if(k==='einwilligung'){ if(!inp.checked) setRunning(false); render(); }
@@ -1863,8 +1887,7 @@ function bindEditor(iv){
     });
   });
   view.querySelectorAll('[data-st]').forEach(s=>s.addEventListener('change',()=>{ iv.stich[s.dataset.st]=s.value; touch(iv); }));
-  view.querySelectorAll('[data-rate]').forEach(s=>s.addEventListener('change',()=>{ iv.rate[s.dataset.rate]=s.value; touch(iv); }));
-  view.querySelectorAll('[data-pos]').forEach(s=>s.addEventListener('change',()=>{ iv.pos[s.dataset.pos]=s.value; touch(iv); }));
+  view.querySelectorAll('[data-kr]').forEach(c=>c.addEventListener('change',()=>{ const k=c.dataset.kr; iv.krit = iv.krit.filter(x=>x!==k); if(c.checked) iv.krit.push(k); touch(iv); }));
   view.querySelectorAll('[data-ck]').forEach(c=>c.addEventListener('change',()=>{ iv.checks[c.dataset.ck]=c.checked; touch(iv); }));
   view.querySelectorAll('[data-note]').forEach(t=>t.addEventListener('input',()=>{ iv.notes[t.dataset.note]=t.value; touch(iv); }));
   view.querySelectorAll('[data-pr]').forEach(c=>c.addEventListener('change',()=>{
@@ -1903,33 +1926,43 @@ function protocol(iv){
   const T = (text, style, bold)=>out.push({text, style, bold});
   T(`Rohprotokoll Interview ${iv.kuerzel}`, 'Title');
   T(`${g.title} · Projektarbeit «Wirksame Delegation in der Führungspraxis» · Anhang G`);
-  T(`Datum: ${iv.datum||'–'} · Interview: ${iv.interviewer||'–'}${iv.fallId?` · Fall-ID: ${iv.fallId}`:''} · Einwilligung: ${iv.einwilligung?'ja':'nein'} · Dauer: ${fmtT(total(iv))} (Einstieg ${fmtT(iv.parts.E||0)}, A ${fmtT(iv.parts.A||0)}, B ${fmtT(iv.parts.B||0)}, Abschluss ${fmtT(iv.parts.C||0)})`);
-  T('Rohfassung aus dem Delegations-Check. Vor dem Ablegen mit der Aufnahme ergänzen und auf Namen prüfen.', null, false);
+  T(`Datum: ${iv.datum||'–'} · Interview: ${iv.interviewer||'–'}${iv.fallId?` · Fall-ID: ${iv.fallId}`:''} · Einwilligung: ${iv.einwilligung?'ja':'nein'} · Dauer: ${fmtT(total(iv))} (${PARTS.map(([k,l])=>`${l} ${fmtT(iv.parts[k]||0)}`).join(', ')})`);
+  T(`Leitfaden: ${GUIDE_STAND}. Rohfassung aus dem Delegations-Check. Vor dem Ablegen mit der Aufnahme ergänzen und auf Namen prüfen.`, null, false);
   T('Kurzangaben', 'Heading1');
   g.stich.forEach(f=>T(`${f.l}: ${iv.stich[f.k]||'–'}`));
   const qs = (list)=>list.forEach(q=>{
-    T(`${q.id} ${q.q}`, 'Heading2');
+    T(`${q.id} ${q.h?q.h+': ':''}${q.q}`, 'Heading2');
     const done = (iv.probes[q.id]||[]).map(i=>q.p[i] && q.p[i].l).filter(Boolean);
     if(q.p.length) T(`Angesprochen: ${done.length?done.join(', '):'–'}`, null, true);
     T(iv.notes[q.id] ? iv.notes[q.id] : '(keine Notizen)');
-    if(q.check) ['A1','A2'].forEach(f=>{
-      const cs = iv.cases[f]; if(!cs || (!cs.damals && !cs.shown)) return;
-      const s = caseSummary(cs);
-      T(`Fall ${f}: Stufe damals ${cs.damals||'–'}, richtig ${cs.richtig||'–'}${s?`, Modell ${s.model} (Grenze Aufgabe ${s.t}, Grenze Reife ${s.r}, Engpass: ${s.engpass})`:', Modell nicht berechnet'}`, null, true);
-      T(`Aufgabe: Folgen ${cs.folgen}, ${cs.korr} korrigierbar${cs.neu?', neu':''}${cs.rot?', rote Linie':''}${cs.fkRecht?', FK ohne abschliessende Befugnis':''}${cs.wissen?', Wissen bei der Person':''}. Reife: ${ASPECTS.filter(a=>!a.variant).map(a=>`${a.name} ${(BANDS.find(b=>b[0]===(cs.bands[a.id]||'b'))||['',''])[1]}`).join(', ')}.`);
-    });
-    if(q.rate) T(`Kurzbewertung: ${RATE.map(([k,l])=>`${l}: ${iv.rate[k]||'–'}`).join(' · ')}`);
-    if(q.pos) T(`Haltung: ${Object.keys(POS).filter(k=>iv.rolle==='FK'||k!=='fkRecht').map(k=>`${POS[k][0]}: ${iv.pos[k]||'–'}`).join(' · ')}`);
   });
-  T('Teil A · Fallschilderungen', 'Heading1'); qs(g.A);
-  T('Teil B · Modell-Feedback', 'Heading1'); qs(g.B);
-  T('Abschluss', 'Heading1'); qs(g.C);
+  ['A','B','C','D'].forEach(k=>{ T(SECS[k], 'Heading1'); qs(g[k]); });
   T(`Zusammenfassung gewünscht: ${iv.summary?'ja':'nein'}`);
   T('Zeitmarken', 'Heading1');
   if(iv.marks.length) iv.marks.forEach(m=>T(`${fmtT(m.t)} (${(PARTS.find(p=>p[0]===m.part)||['','–'])[1]}): ${m.text||'–'}`)); else T('keine');
   T('Nach dem Interview', 'Heading1');
-  ['A1','A2'].forEach(f=>{ const cs=iv.cases[f], s=caseSummary(cs); if(cs && (cs.damals||cs.shown)) T(`Fall ${f}: damals ${cs.damals||'–'} · richtig ${cs.richtig||'–'} · Modell ${s?s.model:'–'} · Abweichung Modell − richtig: ${s&&s.diff!=null?(s.diff>0?'+':'')+s.diff:'–'}`); });
+  T('Genannte Kriterien für den Umfang', 'Heading2');
+  const kr = KRIT.filter(k=>(iv.krit||[]).includes(k[0]));
+  T(kr.length ? kr.map(k=>`${k[1]} (${k[2]})`).join('; ') : 'keine abgehakt');
+  if(iv.kritText) T(`Weitere Kriterien: ${iv.kritText}`);
+  T(`Rolle der Stärken: ${iv.staerkenRolle||'–'}`);
+  T('Fälle im Modell (Einordnung durch die interviewende Person)', 'Heading2');
+  let any = false;
+  ['A1','A2'].forEach(f=>{
+    const cs = iv.cases[f]; if(!cs || (!cs.damals && !cs.shown)) return; any = true;
+    const s = caseSummary(cs);
+    T(`Fall ${f}: Stufe damals ${cs.damals||'–'}, für richtig gehalten ${cs.richtig||'–'}${s?`, Modell ${s.model} (Grenze Aufgabe ${s.t}, Grenze Reife ${s.r}, Engpass: ${s.engpass}), Modell − richtig: ${s.diff!=null?(s.diff>0?'+':'')+s.diff:'–'}`:', Modell nicht berechnet'}`, null, true);
+    T(`Aufgabe: Folgen ${cs.folgen}, ${cs.korr} korrigierbar${cs.neu?', neu':''}${cs.rot?', rote Linie':''}${cs.fkRecht?', FK ohne abschliessende Befugnis':''}${cs.wissen?', Wissen bei der Person':''}. Reife: ${ASPECTS.filter(a=>!a.variant).map(a=>`${a.name} ${(BANDS.find(b=>b[0]===(cs.bands[a.id]||'b'))||['',''])[1]}`).join(', ')}.`);
+  });
+  if(!any) T('nicht eingeordnet');
   AFTER.forEach((t,i)=>T(`${iv.checks['n'+i]?'[x]':'[ ]'} ${t}`));
+  if(iv.legacy){
+    T('Notizen aus der früheren Leitfaden-Fassung (Modell-Feedback)', 'Heading1');
+    Object.entries(iv.legacy.notes||{}).forEach(([k,v])=>T(`${k}: ${v}`));
+    const r = Object.entries(iv.legacy.rate||{}).filter(([,v])=>v), p = Object.entries(iv.legacy.pos||{}).filter(([,v])=>v);
+    if(r.length) T(`Kurzbewertung: ${r.map(([k,v])=>`${(RATE.find(x=>x[0]===k)||[k,k])[1]}: ${v}`).join(' · ')}`);
+    if(p.length) T(`Haltung: ${p.map(([k,v])=>`${(POS[k]||[k])[0]}: ${v}`).join(' · ')}`);
+  }
   return out;
 }
 
@@ -1978,18 +2011,18 @@ function docxBlob(paras){
 
 /* ---------- Gesamtauswertung ---------- */
 function toCsv(){
-  const head = ['Kürzel','Rolle','Datum','Interview','Fall-ID','Funktion/Ebene','Erfahrung','Team/Unterstellte','Branche','Grösse','Spielraum FK','Fall','Stufe damals','Stufe richtig','Modellstufe','Modell minus richtig','Grenze Aufgabe','Grenze Reife','Engpass',
-    ...RATE.map(r=>'Bewertung '+r[1]), ...Object.keys(POS).map(k=>'Haltung '+POS[k][0]), 'Minuten Teil A','Minuten Teil B','Zeitmarken','Nachfragen A1 angesprochen','Nachfragen A2 angesprochen'];
+  const head = ['Kürzel','Rolle','Datum','Interview','Fall-ID','Funktion/Ebene','Erfahrung','Team/Unterstellte','Branche','Grösse','Spielraum FK','Fall','Stufe damals','Stufe für richtig gehalten','Modellstufe','Modell minus richtig','Grenze Aufgabe','Grenze Reife','Engpass',
+    ...KRIT.map(k=>'Kriterium '+k[1]), 'Weitere Kriterien', 'Rolle der Stärken', ...PARTS.map(p=>'Minuten '+p[1]), 'Zeitmarken', ...['A1','A2','B1','B2','B3','C1'].map(q=>'Nachfragen '+q+' angesprochen'), 'Ältere Leitfaden-Fassung'];
   const rows = [head];
   ivs.list.slice().sort((a,b)=>String(a.kuerzel).localeCompare(String(b.kuerzel),'de',{numeric:true})).forEach(iv=>{
     const base = [iv.kuerzel, iv.rolle, iv.datum, iv.interviewer, iv.fallId, iv.stich.ebene||iv.stich.funktion||'', iv.stich.erfahrung||'', iv.stich.team||'', iv.stich.branche||'', iv.stich.groesse||'', iv.stich.spielraum||''];
-    const tail = [...RATE.map(r=>iv.rate[r[0]]||''), ...Object.keys(POS).map(k=>iv.pos[k]||''), ((iv.parts.A||0)/60).toFixed(1), ((iv.parts.B||0)/60).toFixed(1), iv.marks.length,
-      (iv.probes.A1||[]).length, (iv.probes.A2||[]).length];
+    const tail = [...KRIT.map(k=>(iv.krit||[]).includes(k[0])?1:0), iv.kritText||'', iv.staerkenRolle||'', ...PARTS.map(([k])=>((iv.parts[k]||0)/60).toFixed(1)), iv.marks.length,
+      ...['A1','A2','B1','B2','B3','C1'].map(q=>(iv.probes[q]||[]).length), iv.legacy?'ja':'nein'];
     const fälle = ['A1','A2'].filter(f=>iv.cases[f] && (iv.cases[f].damals || iv.cases[f].shown));
     if(!fälle.length) rows.push([...base,'','','','','','','','',...tail]);
     fälle.forEach(f=>{ const cs=iv.cases[f], s=caseSummary(cs); rows.push([...base, f, cs.damals, cs.richtig, s?s.model:'', s&&s.diff!=null?s.diff:'', s?s.t:'', s?s.r:'', s?s.engpass:'', ...tail]); });
   });
-  return '﻿' + rows.map(r=>r.map(v=>{ const t=String(v==null?'':v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; }).join(';')).join('\r\n');
+  return '\ufeff' + rows.map(r=>r.map(v=>{ const t=String(v==null?'':v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; }).join(';')).join('\r\n');
 }
 
 /* ---------- Bereiche umschalten ---------- */
